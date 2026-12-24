@@ -1,217 +1,649 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="bh-booting">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>크리스마스 깜짝 선물을 남겼어요 🎄</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Korean Fonts: Pretendard & Gowun Batang -->
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-
     <style>
-        * {
-            -webkit-tap-highlight-color: transparent;
-            box-sizing: border-box;
+        /* ZERO-FLASH BOOT CLOAK: Dynamic nodes remain invisible until synchronous hydration completes */
+        html.bh-booting .bh-dyn {
+            visibility: hidden !important;
+            opacity: 0 !important;
         }
 
-        body {
-            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-            background: radial-gradient(circle at 50% 22%, #330d17 0%, #1c070c 52%, #0e1e17 100%);
-            color: #fffdf9;
-            min-height: 100dvh;
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
             margin: 0;
+            padding: 0;
+            min-height: 100dvh;
             overflow-x: hidden;
         }
-
-        .font-serif-kr {
-            font-family: 'Gowun Batang', serif;
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", "맑은 고딕", sans-serif;
+            background: radial-gradient(circle at 50% 20%, #3a0e1a 0%, #1b070c 54%, #0d1d16 100%);
+            color: #fffdf9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .serif-kr {
+            font-family: "Georgia", "Batang", "바탕", "Gowun Batang", "AppleMyungjo", serif;
         }
 
-        /* Twinkling Top Lights */
-        @keyframes bulbGlow {
+        /* Layout Utilities (Zero External CSS Dependency = Instant First Frame) */
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .burst-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 45;
+        }
+        .top-garland {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .top-garland svg {
+            width: 100%;
+            max-width: 460px;
+            height: auto;
+        }
+        .sound-btn {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 35;
+            width: 40px;
+            height: 40px;
+            border-radius: 9999px;
+            background: rgba(0, 0, 0, 0.46);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(253, 224, 71, 0.38);
+            color: #fff;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            transition: transform 0.15s ease;
+        }
+        .sound-btn:active {
+            transform: scale(0.9);
+        }
+
+        .stage-shell {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            max-width: 412px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            padding: 46px 20px 54px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .stage-view {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .stage-view.active {
+            display: flex;
+            animation: stageReveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Animations */
+        @keyframes bulbTwinkle {
             0%, 100% { opacity: 0.45; filter: drop-shadow(0 0 4px #fde047); }
             50% { opacity: 1; filter: drop-shadow(0 0 11px #fef08a); }
         }
-        .bulb-1 { animation: bulbGlow 1.7s ease-in-out infinite; }
-        .bulb-2 { animation: bulbGlow 2.1s ease-in-out 0.6s infinite; }
+        .bulb-a { animation: bulbTwinkle 1.7s ease-in-out infinite; }
+        .bulb-b { animation: bulbTwinkle 2.1s ease-in-out 0.6s infinite; }
 
-        /* Step 1: Gently Pulsing 3D Ruby & Gold Heart */
-        @keyframes heartPulse {
+        @keyframes heartBeatFloat {
             0%, 100% {
                 transform: scale(1) translateY(0);
-                filter: drop-shadow(0 14px 28px rgba(225, 29, 72, 0.55)) drop-shadow(0 0 20px rgba(255, 216, 107, 0.35));
+                filter: drop-shadow(0 14px 28px rgba(225, 29, 72, 0.58)) drop-shadow(0 0 20px rgba(255, 216, 107, 0.35));
             }
             50% {
                 transform: scale(1.07) translateY(-6px);
-                filter: drop-shadow(0 20px 38px rgba(244, 63, 94, 0.85)) drop-shadow(0 0 32px rgba(255, 216, 107, 0.7));
+                filter: drop-shadow(0 20px 38px rgba(244, 63, 94, 0.88)) drop-shadow(0 0 32px rgba(255, 216, 107, 0.72));
             }
         }
-        .heart-btn {
-            animation: heartPulse 2s ease-in-out infinite;
+        .heart-3d {
+            width: 208px;
+            height: 208px;
+            animation: heartBeatFloat 2s ease-in-out infinite;
             transition: transform 0.15s ease;
         }
-        .heart-btn:active {
+        .heart-hit:active .heart-3d {
             transform: scale(0.92) !important;
         }
 
-        /* Step 2: Wobbling 3D Gift Box */
-        @keyframes giftBounceWobble {
+        @keyframes haloRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .halo-ring {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.42;
+            pointer-events: none;
+            animation: haloRotate 24s linear infinite;
+        }
+
+        @keyframes giftWobble {
             0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-            15% { transform: translateY(-5px) rotate(-6deg) scale(1.05); }
-            30% { transform: translateY(-7px) rotate(6deg) scale(1.06); }
+            15% { transform: translateY(-6px) rotate(-6deg) scale(1.05); }
+            30% { transform: translateY(-8px) rotate(6deg) scale(1.06); }
             45% { transform: translateY(-4px) rotate(-4deg) scale(1.04); }
             60% { transform: translateY(-2px) rotate(3deg) scale(1.02); }
             75% { transform: translateY(0) rotate(0deg) scale(1); }
         }
-        .gift-btn {
-            animation: giftBounceWobble 2.1s ease-in-out infinite;
-        }
-        .gift-btn:active {
-            transform: scale(0.91) !important;
-        }
-
-        /* Smooth Fade + Scale Step Transition */
-        @keyframes stepEnter {
-            0% { opacity: 0; transform: scale(0.93) translateY(18px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .step-enter {
-            animation: stepEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        .gift-3d {
+            width: 98px;
+            height: 98px;
+            animation: giftWobble 2.1s ease-in-out infinite;
         }
 
-        /* Red Stamp Slam Animation */
-        @keyframes stampSlam {
-            0% { opacity: 0; transform: scale(2.5) rotate(-18deg); }
-            65% { opacity: 1; transform: scale(0.92) rotate(-6deg); }
-            100% { opacity: 1; transform: scale(1) rotate(-8deg); }
-        }
-        .stamp-slam {
-            animation: stampSlam 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
-        }
-
-        /* Bouncing Finger Pointer */
-        @keyframes fingerTap {
+        @keyframes fingerBounce {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(5px); }
         }
-        .finger-tap {
+        .finger-bounce {
             display: inline-block;
-            animation: fingerTap 1s ease-in-out infinite;
+            animation: fingerBounce 1s ease-in-out infinite;
         }
 
-        /* Rotating Halo Ring */
-        @keyframes haloSpin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        .halo-spin {
-            animation: haloSpin 24s linear infinite;
+        @keyframes stageReveal {
+            0% { opacity: 0; transform: scale(0.94) translateY(16px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
         }
 
-        /* Ivory Holiday Card */
-        .ivory-card {
-            background: linear-gradient(180deg, #fffdf9 0%, #fcf4e3 100%);
+        @keyframes sealSlam {
+            0% { opacity: 0; transform: scale(2.4) rotate(-18deg); }
+            65% { opacity: 1; transform: scale(0.93) rotate(-6deg); }
+            100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+        }
+        .seal-slam {
+            animation: sealSlam 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+        }
+
+        @keyframes goldShimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* Component Styles */
+        .sender-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            background: rgba(76, 5, 25, 0.85);
+            border: 1.5px solid rgba(253, 224, 71, 0.55);
+            color: #fef08a;
+            font-size: 13.5px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+        .hero-title {
+            font-size: 25px;
+            line-height: 1.38;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0 0 10px;
+            word-break: keep-all;
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+        }
+        .heart-hit {
+            position: relative;
+            width: 252px;
+            height: 252px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 6px 0;
+            cursor: pointer;
+        }
+        .heart-glow {
+            position: absolute;
+            width: 176px;
+            height: 176px;
+            border-radius: 9999px;
+            background: rgba(244, 63, 94, 0.3);
+            filter: blur(26px);
+            pointer-events: none;
+        }
+        .cta-ruby-btn {
+            margin-top: 12px;
+            padding: 14px 24px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #be123c 0%, #dc2626 50%, #be123c 100%);
+            border: 1.5px solid rgba(253, 224, 71, 0.85);
+            color: #fef9c3;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.15s ease;
+            word-break: keep-all;
+        }
+        .cta-ruby-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Stage 2 Letter Card */
+        .ivory-letter {
+            width: 100%;
+            border-radius: 26px;
+            padding: 24px 22px;
+            background: linear-gradient(180deg, #fffdf9 0%, #fcf3df 100%);
             color: #1e293b;
             border: 2px solid #eab308;
             box-shadow: 0 22px 50px rgba(0, 0, 0, 0.58), 0 0 24px rgba(251, 191, 36, 0.18);
         }
-
-        /* Golden Ticket Card */
-        .golden-ticket {
-            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 48%, #fde68a 100%);
-            border: 2px dashed #b45309;
-            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+        .letter-from-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            background: #881337;
+            color: #fef08a;
+            font-size: 11.5px;
+            font-weight: 800;
+            margin-bottom: 8px;
         }
+        .letter-body {
+            font-size: 15.5px;
+            line-height: 1.85;
+            color: #1e293b;
+            font-weight: 700;
+            word-break: keep-all;
+            white-space: pre-line;
+            margin: 8px 0 0;
+        }
+        .letter-sign {
+            margin: 16px 0 0;
+            padding-top: 12px;
+            border-top: 1px solid rgba(180, 83, 9, 0.2);
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #881337;
+        }
+        .cta-gold-btn {
+            margin-top: 8px;
+            padding: 14px 28px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #fbbf24 0%, #fde047 50%, #fbbf24 100%);
+            border: 2px solid rgba(255, 255, 255, 0.88);
+            color: #0f172a;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.52);
+            transition: transform 0.15s ease;
+        }
+        .cta-gold-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Stage 3 Gift Cards */
+        .golden-coupon {
+            width: 100%;
+            border-radius: 26px;
+            padding: 24px 22px;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 48%, #fde68a 100%);
+            color: #0f172a;
+            border: 2px dashed #b45309;
+            box-shadow: 0 20px 46px rgba(0, 0, 0, 0.55);
+        }
+        .fortune-card {
+            width: 100%;
+            border-radius: 26px;
+            padding: 24px 22px;
+            background: linear-gradient(135deg, #fef08a 0%, #fef9c3 45%, #fcd34d 100%);
+            color: #0f172a;
+            border: 2px solid #ffffff;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.58), 0 0 28px rgba(251, 191, 36, 0.28);
+        }
+        .action-btn-primary {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 0;
+            background: linear-gradient(90deg, #be123c 0%, #dc2626 50%, #be123c 100%);
+            color: #fef9c3;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 22px rgba(190, 18, 60, 0.35);
+            transition: transform 0.15s ease;
+        }
+        .action-btn-primary:active {
+            transform: scale(0.96);
+        }
+        .shimmer-badge {
+            background: linear-gradient(90deg, #881337 0%, #be123c 45%, #fbbf24 50%, #be123c 55%, #881337 100%);
+            background-size: 200% auto;
+            animation: goldShimmer 2.8s linear infinite;
+            color: #fef9c3;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 900;
+        }
+        .sub-link-btn {
+            background: rgba(255, 255, 255, 0.11);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #fef3c7;
+            padding: 8px 18px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .director-open-link {
+            background: transparent;
+            border: 0;
+            color: rgba(253, 230, 138, 0.82);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            padding: 6px 8px;
+            cursor: pointer;
+        }
+
+        /* Director Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+        @media (min-width: 640px) {
+            .modal-backdrop { align-items: center; padding: 16px; }
+            .modal-sheet { border-radius: 24px !important; border: 2px solid rgba(251, 191, 36, 0.55) !important; }
+        }
+        .modal-sheet {
+            width: 100%;
+            max-width: 420px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            background: #090d16;
+            color: #ffffff;
+            border-top: 2px solid rgba(251, 191, 36, 0.6);
+            border-radius: 24px 24px 0 0;
+            padding: 20px 20px 44px;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.7);
+        }
+        .field-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #111827;
+            border: 1px solid #334155;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+        }
+        .field-input:focus {
+            border-color: #fbbf24;
+        }
+        .opt-chip {
+            padding: 9px 8px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            background: #111827;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .opt-chip.selected {
+            border: 2px solid #fbbf24;
+            background: rgba(251, 191, 36, 0.18);
+            color: #fde68a;
+            font-weight: 800;
+        }
+        .gift-row-btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            background: #111827;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            margin-bottom: 6px;
+        }
+        .gift-row-btn.selected {
+            border: 2px solid #fbbf24;
+            background: rgba(251, 191, 36, 0.18);
+            color: #fde68a;
+            font-weight: 800;
+        }
+        .toast-pop {
+            position: fixed;
+            bottom: 42px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            z-index: 80;
+            width: 90%;
+            max-width: 360px;
+            background: rgba(9, 13, 22, 0.96);
+            border: 1.5px solid #fbbf24;
+            color: #fef3c7;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 12.5px;
+            font-weight: 800;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.28s ease;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+        }
+        .toast-pop.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .hidden { display: none !important; }
     </style>
+
+    <!-- =================================================================== -->
+    <!-- SYNCHRONOUS ZERO-FLASH BOOT PARSER (EXECUTES BEFORE BODY PAINT)     -->
+    <!-- =================================================================== -->
+    <script>
+        (function () {
+            "use strict";
+            var DEFAULT_FALLBACK_SENDER = "우리 관장님";
+            var TONE_PRESETS = {
+                "1": "올 한 해 도장에서 씩씩하게 땀 흘리며 몸도 마음도 부쩍 자란 우리 아이들이 참 대견하고 고맙습니다.\n\n추운 겨울이지만 가정에 따뜻한 웃음과 행복이 가득한 성탄절 보내시길 진심으로 소망합니다. 메리 크리스마스! 🎄",
+                "2": "매트 위에서 포기하지 않고 도전하던 아이들의 반짝이는 눈빛이 올겨울 가장 큰 선물입니다.\n\n늘 믿고 맡겨주시는 학부모님께 깊이 감사드리며, 사랑과 축복이 넘치는 따뜻한 크리스마스 보내세요! ✨",
+                "3": "산타 할아버지께 우리 도장 아이들은 올 한 해 예의 바르고 씩씩해서 전원 선물 합격이라고 특별히 말씀드렸습니다! 🎅\n\n맛있는 것도 많이 먹고 가족과 함께 세상에서 제일 행복한 크리스마스 보내세요! 🎁"
+            };
+
+            // Smart Honorific Formatter: Preserves group/title nouns without duplicate '관장님'
+            var TITLE_SUFFIX_RE = /(관장님|관장|사범님|사범|지도진|교육관|도장|합기도|태권도|검도|해동검도|주짓수|무도|체육관|총관장님|총관장|원장님|원장|교수님|교수|대표님|대표|선생님)$/;
+
+            function cleanDecodeParam(rawVal) {
+                if (!rawVal) return "";
+                try {
+                    return decodeURIComponent(String(rawVal).replace(/\+/g, " ")).replace(/\s+/g, " ").trim();
+                } catch (e) {
+                    return String(rawVal).replace(/\+/g, " ").replace(/\s+/g, " ").trim();
+                }
+            }
+
+            function formatSenderDisplay(rawName) {
+                var cleaned = (rawName || "").replace(/\s+/g, " ").trim();
+                if (!cleaned) return DEFAULT_FALLBACK_SENDER;
+                if (TITLE_SUFFIX_RE.test(cleaned)) {
+                    return cleaned;
+                }
+                return cleaned + " 관장님";
+            }
+
+            var rawQuery = window.location.search || "";
+            var params;
+            try {
+                params = new URLSearchParams(rawQuery);
+            } catch (e) {
+                params = null;
+            }
+
+            function readParam(key) {
+                if (!params) return "";
+                var val = params.get(key);
+                return val !== null ? String(val).trim() : "";
+            }
+
+            // Full Backward Compatibility with ?name=...&tone=1&gift=3&p=1 (and legacy aliases)
+            var rawName = readParam("name") || readParam("n");
+            var rawDojo = readParam("d");
+            if (rawDojo && rawName && rawName.indexOf(rawDojo) === -1) {
+                rawName = (rawDojo + " " + rawName).trim();
+            } else if (rawDojo && !rawName) {
+                rawName = rawDojo;
+            }
+
+            var displaySender = rawName ? formatSenderDisplay(cleanDecodeParam(rawName)) : DEFAULT_FALLBACK_SENDER;
+
+            var toneKey = readParam("tone");
+            if (toneKey !== "1" && toneKey !== "2" && toneKey !== "3") {
+                toneKey = "1";
+            }
+            var customMsg = readParam("customMsg") || readParam("m");
+            var resolvedLetter = customMsg ? customMsg : TONE_PRESETS[toneKey];
+
+            var rawGift = readParam("gift") || readParam("g");
+            var giftKey = "1";
+            if (rawGift === "2" || rawGift === "coupon") giftKey = "2";
+            else if (rawGift === "3" || rawGift === "lucky") giftKey = "3";
+            else giftKey = "1";
+
+            var couponText = readParam("coupon") || readParam("c") || "칭찬 스탬프 2배 & 달콤 간식 선물권";
+            var parentLocked = readParam("p") === "1";
+
+            window.__BH_BOOT__ = {
+                sender: displaySender,
+                tone: toneKey,
+                customMsg: customMsg,
+                letter: resolvedLetter,
+                gift: giftKey,
+                coupon: couponText,
+                parentLocked: parentLocked,
+                TONE_PRESETS: TONE_PRESETS,
+                formatSenderDisplay: formatSenderDisplay
+            };
+        })();
+    </script>
 </head>
-<body class="relative flex flex-col items-center justify-center min-h-[100dvh] select-none">
+<body>
 
     <!-- Background Falling Snow & Golden Bokeh Canvas -->
-    <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+    <canvas id="snowCanvas" class="bg-canvas"></canvas>
+    <!-- Foreground Celebration Particle Canvas -->
+    <canvas id="burstCanvas" class="burst-canvas"></canvas>
 
-    <!-- Foreground Particle Burst Canvas -->
-    <canvas id="burstCanvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
-
-    <!-- Top Golden Christmas String Lights Garland -->
-    <div class="fixed top-0 inset-x-0 flex justify-center pointer-events-none z-10">
-        <svg viewBox="0 0 440 58" class="w-full max-w-[460px] h-auto">
+    <!-- Top Christmas Bulb Garland -->
+    <div class="top-garland" aria-hidden="true">
+        <svg viewBox="0 0 440 58">
             <path d="M-10,6 Q110,38 220,10 Q330,38 450,6" fill="none" stroke="#14532d" stroke-width="3.2"/>
             <path d="M-10,4 Q110,34 220,8 Q330,34 450,4" fill="none" stroke="#fde68a" stroke-width="0.9" opacity="0.65"/>
-            <circle cx="48" cy="19" r="4.5" fill="#fde047" class="bulb-1"/>
-            <circle cx="108" cy="24" r="4.5" fill="#fb7185" class="bulb-2"/>
-            <circle cx="166" cy="18" r="4.5" fill="#fde047" class="bulb-1"/>
-            <circle cx="220" cy="11" r="5" fill="#34d399" class="bulb-2"/>
-            <circle cx="274" cy="18" r="4.5" fill="#fde047" class="bulb-1"/>
-            <circle cx="332" cy="24" r="4.5" fill="#fb7185" class="bulb-2"/>
-            <circle cx="392" cy="19" r="4.5" fill="#fde047" class="bulb-1"/>
+            <circle cx="48" cy="19" r="4.5" fill="#fde047" class="bulb-a"/>
+            <circle cx="108" cy="24" r="4.5" fill="#fb7185" class="bulb-b"/>
+            <circle cx="166" cy="18" r="4.5" fill="#fde047" class="bulb-a"/>
+            <circle cx="220" cy="11" r="5" fill="#34d399" class="bulb-b"/>
+            <circle cx="274" cy="18" r="4.5" fill="#fde047" class="bulb-a"/>
+            <circle cx="332" cy="24" r="4.5" fill="#fb7185" class="bulb-b"/>
+            <circle cx="392" cy="19" r="4.5" fill="#fde047" class="bulb-a"/>
         </svg>
     </div>
 
-    <!-- Small Mute/Unmute Speaker Button (Top-Right Corner Only) -->
-    <button id="soundToggleBtn" type="button" aria-label="사운드 켜기/끄기"
-            class="fixed top-3.5 right-3.5 z-30 w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-amber-300/35 flex items-center justify-center text-lg shadow-lg active:scale-90 transition">
+    <!-- Top-Right Music-Box Audio Toggle -->
+    <button id="soundToggleBtn" type="button" class="sound-btn" aria-label="사운드 켜기/끄기">
         <span id="soundIcon">🔊</span>
     </button>
 
     <!-- =================================================================== -->
-    <!-- CENTERED SINGLE-SCREEN CONTAINER (NO ADMIN TOOLBARS OR CLUTTER)     -->
+    <!-- 3-STAGE INTERACTIVE CHRISTMAS CARD SHELL                            -->
     <!-- =================================================================== -->
-    <main class="relative z-20 w-full max-w-[410px] min-h-[100dvh] flex flex-col items-center justify-center px-5 py-10 mx-auto">
+    <main class="stage-shell">
 
-        <!-- =============================================================== -->
-        <!-- STEP 1: 첫 화면 - '관장님 마음' 터치                            -->
-        <!-- =============================================================== -->
-        <section id="step1View" class="w-full flex flex-col items-center justify-center text-center step-enter">
-            <!-- Top Festive Badge -->
-            <div class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-rose-950/80 border border-amber-300/40 text-amber-200 text-xs font-bold tracking-wider mb-4 shadow">
-                <span>🎄 Merry Christmas 🎄</span>
+        <!-- STAGE 1: GLOWING 3D RUBY HEART (NO HARDCODED DEFAULT NAME) -->
+        <section id="stage1View" class="stage-view active">
+            <div class="sender-pill bh-dyn">
+                <span>🎅</span>
+                <span id="senderBadge"></span>
             </div>
 
-            <!-- Personalized Headline -->
-            <h1 class="font-serif-kr text-[24px] sm:text-[27px] font-bold leading-snug text-white mb-3 break-keep">
-                <strong id="step1Name" style="color:#ffd86b">정규화 관장님</strong><span id="step1Particle">이</span><br>
-                크리스마스 깜짝 선물을<br>남겼어요
+            <h1 class="hero-title serif-kr">
+                크리스마스 깜짝 선물을<br>남겼어요 🎄
             </h1>
 
-            <!-- Center Interactive Ruby & Gold Heart SVG with Black-Belt Charm -->
-            <div id="tapHeartArea" role="button" tabindex="0" aria-label="관장님 마음 열기"
-                 class="relative w-64 h-64 flex items-center justify-center my-2 cursor-pointer">
-
-                <!-- Rotating Starry Golden Halo -->
-                <svg class="halo-spin absolute inset-0 w-full h-full opacity-40 pointer-events-none" viewBox="0 0 250 250" fill="none">
+            <!-- Interactive 3D Ruby Heart Wrapped in Golden Ribbon -->
+            <div id="tapHeartZone" role="button" tabindex="0" aria-label="마음 눌러서 열기" class="heart-hit">
+                <svg class="halo-ring" viewBox="0 0 250 250" fill="none">
                     <circle cx="125" cy="125" r="112" stroke="#ffd86b" stroke-width="1.3" stroke-dasharray="4 8"/>
                     <circle cx="125" cy="125" r="92" stroke="#fda4af" stroke-width="0.9" stroke-dasharray="2 6"/>
                 </svg>
+                <div class="heart-glow"></div>
 
-                <!-- Soft Warm Glow Behind Heart -->
-                <div class="absolute w-44 h-44 rounded-full bg-rose-500/30 blur-2xl pointer-events-none"></div>
-
-                <!-- Twinkling Stars Around Heart -->
-                <span class="absolute top-6 left-8 text-lg pointer-events-none animate-pulse">✨</span>
-                <span class="absolute top-9 right-7 text-base pointer-events-none animate-pulse">⭐</span>
-                <span class="absolute bottom-9 left-9 text-base pointer-events-none">❄️</span>
-                <span class="absolute bottom-7 right-8 text-lg pointer-events-none animate-pulse">💖</span>
-
-                <!-- 3D Ruby & Gold Christmas Heart SVG -->
-                <div class="heart-btn relative z-10 w-52 h-52 flex items-center justify-center">
-                    <svg viewBox="0 0 240 240" class="w-full h-full overflow-visible">
+                <div class="heart-3d">
+                    <svg viewBox="0 0 240 240" width="100%" height="100%" style="overflow:visible">
                         <defs>
-                            <radialGradient id="rubyGrad" cx="35%" cy="28%" r="70%">
+                            <radialGradient id="rubyHeartGrad" cx="35%" cy="28%" r="70%">
                                 <stop offset="0%" stop-color="#fda4af"/>
                                 <stop offset="30%" stop-color="#f43f5e"/>
                                 <stop offset="70%" stop-color="#be123c"/>
                                 <stop offset="100%" stop-color="#881337"/>
                             </radialGradient>
-                            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <linearGradient id="goldRibbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" stop-color="#fffbeb"/>
                                 <stop offset="50%" stop-color="#fbbf24"/>
                                 <stop offset="100%" stop-color="#b45309"/>
                             </linearGradient>
                         </defs>
-
-                        <!-- Holly Crown at Top Center -->
+                        <!-- Holly Leaves & Berries -->
                         <g transform="translate(120, 46)">
                             <path d="M-3,0 C-16,-14 -30,-8 -25,5 C-15,10 -7,7 -3,0 Z" fill="#15803d" stroke="#fde68a" stroke-width="1"/>
                             <path d="M3,0 C16,-14 30,-8 25,5 C15,10 7,7 3,0 Z" fill="#166534" stroke="#fde68a" stroke-width="1"/>
@@ -219,99 +651,78 @@
                             <circle cx="-6" cy="3" r="3.6" fill="#dc2626"/>
                             <circle cx="6" cy="3" r="3.6" fill="#b91c1c"/>
                         </g>
-
-                        <!-- Plush Ruby Heart Body -->
+                        <!-- 3D Ruby Heart Body -->
                         <path d="M120,198 C120,198 34,144 34,86 C34,56 58,38 84,38 C102,38 114,48 120,60 C126,48 138,38 156,38 C182,38 206,56 206,86 C206,144 120,198 120,198 Z"
-                              fill="url(#rubyGrad)" stroke="#fde68a" stroke-width="3"/>
-
-                        <!-- Glossy Highlight -->
+                              fill="url(#rubyHeartGrad)" stroke="#fde68a" stroke-width="3"/>
                         <path d="M56,78 C56,62 70,52 85,52 C92,52 96,55 96,58 C80,60 66,70 62,86 C60,91 56,86 56,78 Z"
                               fill="#ffffff" opacity="0.42"/>
-
-                        <!-- Golden Ribbon Cross -->
-                        <path d="M53,114 Q120,130 187,114" fill="none" stroke="url(#goldGrad)" stroke-width="9" stroke-linecap="round"/>
-                        <path d="M120,60 Q124,126 120,195" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round"/>
-
-                        <!-- Golden Bow + Subtle Miniature Martial Arts Black-Belt Charm -->
+                        <!-- Golden Cross Ribbon -->
+                        <path d="M53,114 Q120,130 187,114" fill="none" stroke="url(#goldRibbonGrad)" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M120,60 Q124,126 120,195" fill="none" stroke="url(#goldRibbonGrad)" stroke-width="8" stroke-linecap="round"/>
+                        <!-- Golden Bow + Mini Martial-Arts Black Belt Knot -->
                         <g transform="translate(120, 117)">
-                            <path d="M-3,0 C-23,-17 -36,-4 -23,9 C-14,15 -5,6 -3,0 Z" fill="url(#goldGrad)" stroke="#78350f" stroke-width="0.8"/>
-                            <path d="M3,0 C23,-17 36,-4 23,9 C14,15 5,6 3,0 Z" fill="url(#goldGrad)" stroke="#78350f" stroke-width="0.8"/>
-                            <!-- Mini Black Belt Knot Charm -->
+                            <path d="M-3,0 C-23,-17 -36,-4 -23,9 C-14,15 -5,6 -3,0 Z" fill="url(#goldRibbonGrad)" stroke="#78350f" stroke-width="0.8"/>
+                            <path d="M3,0 C23,-17 36,-4 23,9 C14,15 5,6 3,0 Z" fill="url(#goldRibbonGrad)" stroke="#78350f" stroke-width="0.8"/>
                             <path d="M-4,5 L-11,22 L-5,24 L0,9" fill="#1e293b" stroke="#fde68a" stroke-width="0.8"/>
                             <path d="M4,5 L11,22 L5,24 L0,9" fill="#0f172a" stroke="#fde68a" stroke-width="0.8"/>
                             <line x1="-9" y1="18" x2="-5" y2="19.5" stroke="#fbbf24" stroke-width="1.4"/>
                             <line x1="9" y1="18" x2="5" y2="19.5" stroke="#fbbf24" stroke-width="1.4"/>
                             <rect x="-6" y="-5" width="12" height="10" rx="3" fill="#1e293b" stroke="#fde68a" stroke-width="1.3"/>
                         </g>
-
-                        <!-- Heart Badge Text -->
-                        <g transform="translate(120, 154)">
-                            <rect x="-46" y="-13" width="92" height="25" rx="12.5" fill="#4c0519" fill-opacity="0.9" stroke="#fde68a" stroke-width="1.4"/>
-                            <text x="0" y="4" text-anchor="middle" fill="#fef08a" font-size="12" font-weight="800">관장님 마음</text>
+                        <g transform="translate(120, 155)">
+                            <rect x="-42" y="-12" width="84" height="24" rx="12" fill="#4c0519" fill-opacity="0.92" stroke="#fde68a" stroke-width="1.3"/>
+                            <text x="0" y="4" text-anchor="middle" fill="#fef08a" font-size="11.5" font-weight="800">마음 열기</text>
                         </g>
                     </svg>
                 </div>
             </div>
 
-            <!-- Clear Call-To-Action Button -->
-            <button id="step1CtaBtn" type="button"
-                    class="mt-3 px-6 py-3.5 rounded-full bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 border border-amber-300/80 shadow-2xl text-[15px] font-extrabold text-amber-100 active:scale-95 transition">
-                💖 <span id="step1CtaName">정규화 관장님</span> 마음을 눌러 보세요 <span class="finger-tap">👇</span>
+            <button id="stage1CtaBtn" type="button" class="cta-ruby-btn bh-dyn">
+                💖 <span id="senderHeartName"></span> 마음을 눌러 보세요 <span class="finger-bounce">👇</span>
             </button>
         </section>
 
+        <!-- STAGE 2: WARM CHRISTMAS LETTER + MUSIC BOX CAROL + BOUNCING GIFT BOX -->
+        <section id="stage2View" class="stage-view">
+            <article class="ivory-letter">
+                <div id="letterFromTitle" class="letter-from-badge bh-dyn"></div>
 
-        <!-- =============================================================== -->
-        <!-- STEP 2: 감성 성탄절 인사 + 흔들리는 '선물을 눌러 보세요' 상자   -->
-        <!-- =============================================================== -->
-        <section id="step2View" class="hidden w-full flex-col items-center justify-center">
-            <!-- Warm Ivory Holiday Letter Card -->
-            <article class="ivory-card relative w-full rounded-3xl p-6 text-center overflow-hidden">
-                <!-- Subtle Glowing Christmas Tree Watermark -->
-                <svg viewBox="0 0 120 140" class="w-24 h-28 mx-auto -mt-1 mb-1">
+                <!-- Festive Christmas Tree Illustration -->
+                <svg viewBox="0 0 120 132" style="width:86px;height:94px;display:block;margin:0 auto 4px;">
                     <defs>
-                        <radialGradient id="treeGlow" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stop-color="#fde047" stop-opacity="0.5"/>
+                        <radialGradient id="tGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fde047" stop-opacity="0.48"/>
                             <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
                         </radialGradient>
                     </defs>
-                    <circle cx="60" cy="70" r="54" fill="url(#treeGlow)"/>
-                    <polygon points="60,18 34,58 86,58" fill="#15803d"/>
-                    <polygon points="60,40 26,88 94,88" fill="#166534"/>
-                    <polygon points="60,64 18,116 102,116" fill="#14532d"/>
-                    <rect x="53" y="116" width="14" height="15" rx="2" fill="#78350f"/>
-                    <!-- Top Star & Ornaments -->
-                    <polygon points="60,5 63,13 72,13 65,18 67,26 60,21 53,26 55,18 48,13 57,13" fill="#eab308"/>
-                    <circle cx="48" cy="52" r="3" fill="#ef4444"/>
-                    <circle cx="70" cy="74" r="3.2" fill="#fde047"/>
-                    <circle cx="44" cy="96" r="3.2" fill="#fde047"/>
-                    <circle cx="76" cy="102" r="3" fill="#fb7185"/>
-                    <circle cx="58" cy="106" r="2.8" fill="#34d399"/>
+                    <circle cx="60" cy="66" r="52" fill="url(#tGlow)"/>
+                    <polygon points="60,16 34,54 86,54" fill="#15803d"/>
+                    <polygon points="60,38 26,82 94,82" fill="#166534"/>
+                    <polygon points="60,60 18,108 102,108" fill="#14532d"/>
+                    <rect x="53" y="108" width="14" height="14" rx="2" fill="#78350f"/>
+                    <polygon points="60,4 63,12 72,12 65,17 67,25 60,20 53,25 55,17 48,12 57,12" fill="#eab308"/>
+                    <circle cx="48" cy="49" r="3" fill="#ef4444"/>
+                    <circle cx="70" cy="70" r="3.2" fill="#fde047"/>
+                    <circle cx="44" cy="92" r="3.2" fill="#fde047"/>
+                    <circle cx="76" cy="96" r="3" fill="#fb7185"/>
                 </svg>
 
-                <!-- Short Emotional 3~4 Line Christmas Message -->
-                <p id="step2Message" class="font-serif-kr text-[15.5px] sm:text-[16.5px] leading-[1.85] text-slate-800 font-bold break-keep whitespace-pre-line px-1">
-                </p>
-
-                <!-- Director Signature -->
-                <p id="step2Signature" class="font-serif-kr mt-4 pt-3 border-t border-amber-700/20 text-sm font-extrabold text-rose-900">
-                    — 마음을 담아, 정규화 관장님 드림 —
-                </p>
+                <p id="letterBody" class="letter-body serif-kr bh-dyn"></p>
+                <p id="letterSign" class="letter-sign serif-kr bh-dyn"></p>
             </article>
 
-            <!-- Below the Card: Wobbling 3D Red & Gold Gift Box + Glowing CTA -->
-            <div id="tapGiftArea" role="button" tabindex="0" aria-label="깜짝 선물 열기"
-                 class="mt-5 flex flex-col items-center cursor-pointer">
-                <div class="gift-btn relative w-24 h-24 flex items-center justify-center">
-                    <div class="absolute inset-0 rounded-full bg-amber-400/35 blur-xl pointer-events-none"></div>
-                    <svg viewBox="0 0 140 140" class="w-24 h-24 relative z-10 overflow-visible">
+            <!-- Wobbling 3D Gift Box Trigger -->
+            <div id="tapGiftZone" role="button" tabindex="0" aria-label="깜짝 선물 열기"
+                 style="margin-top:18px;display:flex;flex-direction:column;align-items:center;cursor:pointer;">
+                <div class="gift-3d">
+                    <svg viewBox="0 0 140 140" width="100%" height="100%" style="overflow:visible">
                         <defs>
-                            <linearGradient id="gBoxRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <linearGradient id="boxRedG" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" stop-color="#fb7185"/>
                                 <stop offset="45%" stop-color="#e11d48"/>
                                 <stop offset="100%" stop-color="#9f1239"/>
                             </linearGradient>
-                            <linearGradient id="gBoxGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <linearGradient id="boxGoldG" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" stop-color="#fffbeb"/>
                                 <stop offset="50%" stop-color="#fbbf24"/>
                                 <stop offset="100%" stop-color="#b45309"/>
@@ -319,352 +730,311 @@
                         </defs>
                         <text x="10" y="34" font-size="15">✨</text>
                         <text x="112" y="36" font-size="14">🌟</text>
-                        <!-- Ribbon Bow -->
-                        <path d="M70,38 C48,14 28,28 46,42 C56,47 66,42 70,38 Z" fill="url(#gBoxGold)" stroke="#78350f" stroke-width="1"/>
-                        <path d="M70,38 C92,14 112,28 94,42 C84,47 74,42 70,38 Z" fill="url(#gBoxGold)" stroke="#78350f" stroke-width="1"/>
+                        <path d="M70,38 C48,14 28,28 46,42 C56,47 66,42 70,38 Z" fill="url(#boxGoldG)" stroke="#78350f" stroke-width="1"/>
+                        <path d="M70,38 C92,14 112,28 94,42 C84,47 74,42 70,38 Z" fill="url(#boxGoldG)" stroke="#78350f" stroke-width="1"/>
                         <circle cx="70" cy="38" r="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
-                        <!-- Lid -->
-                        <rect x="24" y="40" width="92" height="22" rx="6" fill="url(#gBoxRed)" stroke="#fde68a" stroke-width="1.6"/>
-                        <rect x="61" y="40" width="18" height="22" fill="url(#gBoxGold)"/>
-                        <!-- Box Body -->
-                        <rect x="30" y="62" width="80" height="58" rx="8" fill="url(#gBoxRed)" stroke="#fde68a" stroke-width="1.6"/>
-                        <rect x="62" y="62" width="16" height="58" fill="url(#gBoxGold)"/>
-                        <rect x="30" y="84" width="80" height="13" fill="url(#gBoxGold)"/>
+                        <rect x="24" y="40" width="92" height="22" rx="6" fill="url(#boxRedG)" stroke="#fde68a" stroke-width="1.6"/>
+                        <rect x="61" y="40" width="18" height="22" fill="url(#boxGoldG)"/>
+                        <rect x="30" y="62" width="80" height="58" rx="8" fill="url(#boxRedG)" stroke="#fde68a" stroke-width="1.6"/>
+                        <rect x="62" y="62" width="16" height="58" fill="url(#boxGoldG)"/>
+                        <rect x="30" y="84" width="80" height="13" fill="url(#boxGoldG)"/>
                     </svg>
                 </div>
 
-                <button id="step2GiftBtn" type="button"
-                        class="mt-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 font-black text-[15px] shadow-2xl border-2 border-white/80 active:scale-95 transition">
-                    🎁 선물을 눌러 보세요 <span class="finger-tap">👇</span>
+                <button id="stage2GiftBtn" type="button" class="cta-gold-btn">
+                    🎁 선물을 눌러 보세요 <span class="finger-bounce">👇</span>
                 </button>
             </div>
         </section>
 
+        <!-- STAGE 3: SURPRISE GIFT REVEAL (SUPPORTS GIFT 1, 2, AND 3) -->
+        <section id="stage3View" class="stage-view">
 
-        <!-- =============================================================== -->
-        <!-- STEP 3: 깜짝 선물 공개 화면                                     -->
-        <!-- =============================================================== -->
-        <section id="step3View" class="hidden w-full flex-col items-center justify-center">
-
-            <!-- GIFT 1: 산타 관장님 칭찬 인증서 & 부모님 포옹 미션 -->
-            <div id="gift1Card" class="hidden ivory-card w-full rounded-3xl p-6 text-center relative overflow-hidden">
-                <div class="inline-block px-3 py-1 rounded-full bg-rose-800 text-amber-100 font-extrabold text-xs mb-2">
-                    🏅 산타 관장님의 특별 선물 인증서
-                </div>
-                <h2 class="font-serif-kr text-xl font-extrabold text-slate-900 mb-2.5">
+            <!-- GIFT 1: 산타 칭찬 인증서 & 부모님 사랑 포옹 미션 -->
+            <div id="giftPanel1" class="ivory-letter hidden">
+                <div class="letter-from-badge">🏅 산타 특별 칭찬 인증서</div>
+                <h2 class="serif-kr" style="font-size:20px;font-weight:900;margin:4px 0 10px;color:#0f172a;">
                     올해의 최고 멋짐상 수여!
                 </h2>
-                <p class="text-[14px] leading-relaxed text-slate-700 font-medium break-keep mb-4">
-                    올 한 해 몸도 마음도 부쩍 자란 우리 수련생에게 산타 관장님이 <strong class="text-rose-800">‘최고 멋짐상’</strong>을 수여합니다!<br>
+                <p style="font-size:14px;line-height:1.7;color:#334155;font-weight:600;word-break:keep-all;margin:0 0 16px;">
+                    올 한 해 몸도 마음도 부쩍 자란 우리 수련생에게 <strong style="color:#9f1239;">‘최고 멋짐상’</strong>을 수여합니다!<br>
                     지금 바로 부모님을 꼭 안아드리고<br>
-                    <strong class="text-emerald-800">“사랑해요, 메리 크리스마스!”</strong>라고 외쳐 보세요.
+                    <strong style="color:#065f46;">“사랑해요, 메리 크리스마스!”</strong>라고 외쳐 보세요.
                 </p>
 
-                <!-- Interactive Stamp Action -->
-                <div id="gift1ActionWrap">
-                    <button id="stampHugBtn" type="button"
-                            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 text-amber-100 font-extrabold text-sm shadow-lg active:scale-95 transition">
-                        ❤️ 포옹 미션 완료! 칭찬 도장 찍기
+                <div id="gift1BtnWrap">
+                    <button id="stampSealBtn" type="button" class="action-btn-primary">
+                        ❤️ 사랑의 포옹 완료! 인증 도장 찍기
                     </button>
                 </div>
 
-                <!-- Stamped Official Red Seal Result -->
-                <div id="gift1StampedBox" class="hidden mt-3 rounded-2xl bg-amber-50 border-2 border-amber-400 p-3.5 text-left">
-                    <div class="flex items-center justify-between gap-3">
+                <div id="gift1StampedResult" class="hidden" style="margin-top:12px;border-radius:18px;background:#fffbeb;border:2px solid #f59e0b;padding:14px;text-align:left;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                         <div>
-                            <div class="text-xs font-extrabold text-rose-700">🎉 포옹 미션 성공!</div>
-                            <div class="text-sm font-black text-slate-900 mt-0.5">효도 특급 수련생 인증</div>
-                            <div id="gift1StampDirector" class="text-xs font-bold text-emerald-900 mt-0.5">정규화 관장님</div>
+                            <div style="font-size:11.5px;font-weight:800;color:#be123c;">🎉 부모님 사랑 포옹 미션 성공!</div>
+                            <div style="font-size:14.5px;font-weight:900;color:#0f172a;margin-top:2px;">효도특급인증 수련생</div>
+                            <div id="gift1SealSender" style="font-size:12px;font-weight:700;color:#065f46;margin-top:2px;"></div>
                         </div>
-                        <div id="redSealEl" class="stamp-slam shrink-0 w-18 h-18 px-2.5 py-2 rounded-xl border-[3px] border-red-700 bg-red-50 flex flex-col items-center justify-center text-red-700 shadow">
-                            <span class="text-[8px] font-extrabold">효도특급인증</span>
-                            <span class="font-serif-kr text-xs font-black leading-tight my-0.5 text-center">산타관장<br>직인印</span>
+                        <div class="seal-slam" style="flex-shrink:0;padding:8px 10px;border-radius:12px;border:3px solid #b91c1c;background:#fef2f2;color:#b91c1c;text-align:center;box-shadow:0 4px 12px rgba(185,28,28,0.2);">
+                            <div style="font-size:8px;font-weight:900;">효도특급인증</div>
+                            <div class="serif-kr" style="font-size:12px;font-weight:900;line-height:1.15;margin-top:2px;">산타관장<br>직인印</div>
                         </div>
                     </div>
-                    <p class="mt-2.5 pt-2 border-t border-amber-800/15 text-[11.5px] text-center font-bold text-rose-800">
+                    <p style="margin:10px 0 0;padding-top:8px;border-top:1px solid rgba(180,83,9,0.18);font-size:11.5px;text-align:center;font-weight:800;color:#9f1239;">
                         📸 화면을 캡처해 가족 단톡방에 자랑해 보세요!
                     </p>
                 </div>
             </div>
 
             <!-- GIFT 2: 산타 관장님 깜짝 특권 쿠폰 -->
-            <div id="gift2Card" class="hidden golden-ticket w-full rounded-3xl p-6 text-center text-slate-900 relative overflow-hidden">
-                <div class="inline-block px-3 py-1 rounded-full bg-amber-900 text-amber-100 font-extrabold text-xs mb-2">
-                    🎟️ 크리스마스 깜짝 선물 쿠폰
-                </div>
-                <p id="gift2Sender" class="text-xs font-bold text-rose-800 mt-1">
-                    🎅 정규화 관장님이 쏘는 특별 선물
-                </p>
-                <h2 id="gift2BenefitText" class="font-serif-kr text-[21px] font-extrabold text-slate-950 leading-snug break-keep my-3.5 px-1">
-                    도장 칭찬 스탬프 2배 + 달콤 간식 선물권
-                </h2>
+            <div id="giftPanel2" class="golden-coupon hidden">
+                <div class="letter-from-badge" style="background:#78350f;">🎟️ 크리스마스 깜짝 특권 쿠폰</div>
+                <div id="gift2SenderLine" style="font-size:12.5px;font-weight:800;color:#9f1239;margin-top:4px;"></div>
+                <h2 id="gift2CouponTitle" class="serif-kr" style="font-size:21px;font-weight:900;color:#0f172a;line-height:1.4;margin:14px 4px;word-break:keep-all;"></h2>
 
                 <div id="gift2BtnWrap">
-                    <button id="confirmCouponBtn" type="button"
-                            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 text-amber-100 font-extrabold text-sm shadow-lg active:scale-95 transition">
-                        ✨ 쿠폰 발급 확정하기
+                    <button id="issueCouponBtn" type="button" class="action-btn-primary">
+                        ✨ 선물 쿠폰 발급 확정하기
                     </button>
                 </div>
 
-                <div id="gift2ConfirmedBox" class="hidden mt-3 py-2.5 px-3 rounded-xl bg-white/80 border-2 border-rose-700">
-                    <div id="gift2StampLabel" class="text-sm font-black text-rose-700 stamp-slam">
-                        ✅ 발급완료 · 정규화 관장님
+                <div id="gift2IssuedBox" class="hidden" style="margin-top:12px;">
+                    <div class="shimmer-badge seal-slam">
+                        선물 쿠폰 발급 완료! 도장에서 보여주세요 ✨
                     </div>
-                    <p class="text-[11.5px] font-bold text-slate-700 mt-1">
-                        📸 이 화면을 캡처해서 도장에서 보여주세요!
+                    <p id="gift2IssuedSub" style="font-size:11.5px;font-weight:800;color:#334155;margin:8px 0 0;"></p>
+                </div>
+            </div>
+
+            <!-- GIFT 3: 행운 가득! 크리스마스 & 새해 황금 복권 -->
+            <div id="giftPanel3" class="fortune-card hidden">
+                <div class="letter-from-badge">🍀 크리스마스 &amp; 새해 황금 복권</div>
+                <div id="gift3SenderSub" style="font-size:12px;font-weight:800;color:#78350f;margin-bottom:8px;"></div>
+
+                <!-- Interactive Unopened Golden Seal State -->
+                <div id="fortuneSealedBox" style="padding:14px 10px;">
+                    <div id="tapFortuneSealBtn" role="button" tabindex="0"
+                         style="width:104px;height:104px;margin:0 auto 12px;border-radius:9999px;background:radial-gradient(circle at 35% 30%, #fffbeb 0%, #fbbf24 55%, #b45309 100%);border:3px solid #ffffff;box-shadow:0 12px 26px rgba(180,83,9,0.4);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;"
+                         class="heart-3d">
+                        <span style="font-size:30px;">🪙</span>
+                        <span style="font-size:11px;font-weight:900;color:#451a03;margin-top:2px;">황금 인장 터치</span>
+                    </div>
+                    <p style="font-size:14px;font-weight:800;color:#451a03;margin:0 0 12px;word-break:keep-all;">
+                        황금 인장을 눌러 우리 가족과 수련생을 위한<br>100% 당첨 행운 복권을 확인해 보세요!
+                    </p>
+                    <button id="openFortuneBtn" type="button" class="action-btn-primary">
+                        🌟 황금 인장 깨고 행운 확인하기
+                    </button>
+                </div>
+
+                <!-- Opened Celebration Fortune Blessing State -->
+                <div id="fortuneRevealedBox" class="hidden">
+                    <div id="fortuneEmoji" style="font-size:40px;margin:2px 0;">🌟</div>
+                    <h2 id="fortuneHeadline" class="serif-kr seal-slam" style="font-size:17.5px;font-weight:900;color:#881337;line-height:1.4;margin:4px 0 10px;word-break:keep-all;"></h2>
+                    <p id="fortuneDetail" class="serif-kr" style="font-size:14px;font-weight:700;color:#1e293b;line-height:1.7;word-break:keep-all;background:rgba(255,255,255,0.78);border-radius:16px;padding:13px;border:1px solid rgba(180,83,9,0.3);margin:0 0 14px;"></p>
+
+                    <button id="nextFortuneBtn" type="button" class="action-btn-primary" style="background:#881337;font-size:13px;padding:12px;">
+                        🔄 다른 행운 덕담도 뽑아보기
+                    </button>
+                    <p style="font-size:11.5px;font-weight:800;color:#78350f;margin:10px 0 0;">
+                        📸 기분 좋은 황금 행운권을 캡처해 가족과 함께 나눠보세요!
                     </p>
                 </div>
             </div>
 
-            <!-- GIFT 3: 새해 우리 가족 100% 행운 황금카드 -->
-            <div id="gift3Card" class="hidden w-full rounded-3xl p-6 text-center bg-gradient-to-br from-amber-200 via-yellow-100 to-amber-300 text-slate-950 border-2 border-white shadow-2xl">
-                <div class="inline-block px-3 py-1 rounded-full bg-rose-800 text-amber-100 font-extrabold text-xs mb-2">
-                    🍀 우리 가족 100% 당첨 행운 황금카드
-                </div>
-                <div id="luckyIcon" class="text-4xl my-2">🎊</div>
-                <h2 id="luckyTitle" class="font-serif-kr text-lg font-extrabold text-rose-950 mb-2">
-                    새해 건강 대박 & 행복 만점 당첨!
-                </h2>
-                <p id="luckyDesc" class="font-serif-kr text-[14.5px] font-bold text-slate-800 leading-relaxed break-keep bg-white/70 rounded-2xl p-3.5 border border-amber-500/40 mb-4">
-                    다가오는 새해, 우리 아이 자신감은 200% 쑥쑥 자라나고 온 가족 웃음꽃과 행운이 가득할 것을 산타 관장님이 응원합니다!
-                </p>
-                <button id="rerollLuckyBtn" type="button"
-                        class="w-full py-3 px-4 rounded-2xl bg-rose-800 hover:bg-rose-700 text-amber-100 font-extrabold text-xs shadow active:scale-95 transition">
-                    🍀 행운 한 번 더 뽑기
-                </button>
-                <p class="text-[11px] font-bold text-amber-950/80 mt-2.5">
-                    📸 기분 좋은 황금카드를 캡처해 가족과 나눠보세요!
-                </p>
-            </div>
-
-            <!-- Simple Clean Bottom Links Under Gift Card -->
-            <div class="mt-6 flex flex-col items-center gap-3">
-                <button id="replayBtn" type="button"
-                        class="px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-amber-100 active:scale-95 transition">
+            <!-- Replay & Subtle Director Self-Share Trigger -->
+            <div style="margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px;">
+                <button id="replayCardBtn" type="button" class="sub-link-btn">
                     🔄 처음부터 다시 보기
                 </button>
-
-                <button id="openMakerModalBtn" type="button"
-                        class="text-[11.5px] text-amber-200/75 hover:text-amber-200 underline underline-offset-4 py-1 transition">
-                    ✏️ 관장님이신가요? 내 이름 넣어 카톡 보내기
+                <button id="openDirectorModalBtn" type="button" class="director-open-link">
+                    ✏️ 관장님이신가요? 내 도장 이름 넣어 카톡 보내기
                 </button>
             </div>
         </section>
 
     </main>
 
+    <!-- =================================================================== -->
+    <!-- SYNCHRONOUS FIRST-FRAME HYDRATION (REMOVES CLOAK BEFORE 1ST PAINT)  -->
+    <!-- =================================================================== -->
+    <script>
+        (function () {
+            "use strict";
+            var B = window.__BH_BOOT__;
+            if (!B) return;
+
+            function hydrateBootDOM() {
+                var badgeEl = document.getElementById("senderBadge");
+                var heartNameEl = document.getElementById("senderHeartName");
+                var fromTitleEl = document.getElementById("letterFromTitle");
+                var bodyEl = document.getElementById("letterBody");
+                var signEl = document.getElementById("letterSign");
+
+                if (badgeEl) badgeEl.textContent = B.sender;
+                if (heartNameEl) heartNameEl.textContent = B.sender;
+                if (fromTitleEl) fromTitleEl.textContent = "💌 " + B.sender + "의 성탄 메시지";
+                if (bodyEl) bodyEl.textContent = B.letter;
+                if (signEl) signEl.textContent = "— 마음을 담아, " + B.sender + " 드림 —";
+
+                var g1 = document.getElementById("giftPanel1");
+                var g2 = document.getElementById("giftPanel2");
+                var g3 = document.getElementById("giftPanel3");
+                if (g1) g1.classList.toggle("hidden", B.gift !== "1");
+                if (g2) g2.classList.toggle("hidden", B.gift !== "2");
+                if (g3) g3.classList.toggle("hidden", B.gift !== "3");
+
+                var g1Sender = document.getElementById("gift1SealSender");
+                if (g1Sender) g1Sender.textContent = B.sender + " 공식 인증";
+
+                var g2Sender = document.getElementById("gift2SenderLine");
+                var g2Title = document.getElementById("gift2CouponTitle");
+                var g2Sub = document.getElementById("gift2IssuedSub");
+                if (g2Sender) g2Sender.textContent = "🎅 " + B.sender + " 특별 선물";
+                if (g2Title) g2Title.textContent = B.coupon;
+                if (g2Sub) g2Sub.textContent = "📸 캡처 후 [" + B.sender + "]에게 보여주세요!";
+
+                var g3Sub = document.getElementById("gift3SenderSub");
+                if (g3Sub) g3Sub.textContent = "🎅 " + B.sender + " 드림 · 100% 당첨 복권";
+
+                var dirBtn = document.getElementById("openDirectorModalBtn");
+                if (dirBtn && B.parentLocked) {
+                    dirBtn.classList.add("hidden");
+                }
+            }
+
+            hydrateBootDOM();
+            window.__BH_HYDRATE__ = hydrateBootDOM;
+            // Remove boot cloak synchronously right before browser paints Stage 1
+            document.documentElement.classList.remove("bh-booting");
+        })();
+    </script>
 
     <!-- =================================================================== -->
-    <!-- SIMPLE BOTTOM-SHEET GENERATOR MODAL (HIDDEN UNTIL DIRECTOR CLICKS)  -->
+    <!-- DIRECTOR CUSTOMIZATION MODAL (HIDDEN FOR PARENTS WHEN &p=1)         -->
     <!-- =================================================================== -->
-    <div id="makerModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl bg-slate-950 border-t-2 sm:border-2 border-amber-400/60 p-5 text-white shadow-2xl max-h-[90dvh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-white/10">
-                <h3 class="text-base font-extrabold text-amber-300">
-                    🎄 내 이름 넣어 학부모님께 보내기
+    <div id="directorModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.12);">
+                <h3 style="margin:0;font-size:15.5px;font-weight:900;color:#fcd34d;">
+                    🎄 내 도장 이름 넣어 학부모님께 보내기
                 </h3>
-                <button id="closeMakerModalBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 text-sm font-bold flex items-center justify-center">
+                <button id="closeDirectorModalBtn" type="button"
+                        style="width:32px;height:32px;border-radius:9999px;border:0;background:rgba(255,255,255,0.12);color:#fff;font-weight:800;cursor:pointer;">
                     ✕
                 </button>
             </div>
 
-            <div class="space-y-4 mt-4">
-                <!-- 1) 관장님 성함/도장명 -->
+            <div style="margin-top:14px;display:flex;flex-direction:column;gap:14px;">
                 <div>
-                    <label for="inputName" class="block text-xs font-bold text-amber-200 mb-1.5">
-                        1. 도장명 + 관장님 성함
+                    <label for="dirNameInput" style="display:block;font-size:12px;font-weight:800;color:#fde68a;margin-bottom:6px;">
+                        1. 보내는 분 (도장명 + 직함/성함)
                     </label>
-                    <input id="inputName" type="text" maxlength="24" placeholder="예: 별하가람 정규화 관장님"
-                           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white">
+                    <input id="dirNameInput" type="text" maxlength="28" class="field-input"
+                           placeholder="예: 국무원합기도 지도진 / 별하합기도 관장님">
                 </div>
 
-                <!-- 2) 성탄 인사말 선택 -->
                 <div>
-                    <label class="block text-xs font-bold text-amber-200 mb-1.5">
-                        2. 성탄절 짧은 인사말
+                    <label style="display:block;font-size:12px;font-weight:800;color:#fde68a;margin-bottom:6px;">
+                        2. 성탄절 인사말 선택 (tone)
                     </label>
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" data-tone="1" class="tone-btn py-2 px-2 rounded-xl border text-xs font-bold transition">
-                            💖 따뜻한 감성
-                        </button>
-                        <button type="button" data-tone="2" class="tone-btn py-2 px-2 rounded-xl border text-xs font-bold transition">
-                            🎅 센스·미소
-                        </button>
-                        <button type="button" data-tone="custom" class="tone-btn py-2 px-2 rounded-xl border text-xs font-bold transition">
-                            ✍️ 직접 입력
-                        </button>
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+                        <button type="button" data-tone="1" class="opt-chip selected">💖 따뜻 감성</button>
+                        <button type="button" data-tone="2" class="opt-chip">✨ 자부심·감사</button>
+                        <button type="button" data-tone="3" class="opt-chip">🎅 유쾌·센스</button>
                     </div>
-                    <textarea id="inputCustomMsg" rows="3" maxlength="180"
-                              placeholder="학부모님께 전할 3~4줄 성탄 인사를 적어주세요."
-                              class="hidden mt-2 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs text-white leading-relaxed"></textarea>
                 </div>
 
-                <!-- 3) 선물 설정 선택 -->
                 <div>
-                    <label class="block text-xs font-bold text-amber-200 mb-1.5">
-                        3. ‘선물을 눌러 보세요’ 선물 선택
+                    <label style="display:block;font-size:12px;font-weight:800;color:#fde68a;margin-bottom:6px;">
+                        3. ‘선물을 눌러 보세요’ 선물 선택 (gift)
                     </label>
-                    <div class="space-y-1.5">
-                        <button type="button" data-gift="1" class="gift-opt-btn w-full p-2.5 rounded-xl border text-left text-xs font-bold transition">
-                            🏅 ① 부모님 포옹 & 산타 칭찬인증서 (추천·무예산 감동)
+                    <div>
+                        <button type="button" data-gift="1" class="gift-row-btn">
+                            🏅 ① 산타 칭찬 인증서 &amp; 부모님 사랑 포옹 미션
                         </button>
-                        <button type="button" data-gift="2" class="gift-opt-btn w-full p-2.5 rounded-xl border text-left text-xs font-bold transition">
-                            🎟️ ② 산타 관장님 깜짝 선물 쿠폰 (아이들 환호)
+                        <button type="button" data-gift="2" class="gift-row-btn">
+                            🎟️ ② 산타 관장님 깜짝 특권 쿠폰
                         </button>
-                        <input id="inputCouponText" type="text" maxlength="38"
-                               placeholder="쿠폰 내용 (예: 칭찬 스탬프 2배 + 달콤 간식 선물권)"
-                               class="hidden w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-400/50 focus:outline-none text-xs text-amber-200 font-bold">
-                        <button type="button" data-gift="3" class="gift-opt-btn w-full p-2.5 rounded-xl border text-left text-xs font-bold transition">
-                            🍀 ③ 새해 우리 가족 100% 행운 황금카드 (무부담 덕담)
+                        <input id="dirCouponInput" type="text" maxlength="38" class="field-input hidden"
+                               style="margin:2px 0 8px;border-color:rgba(251,191,36,0.5);color:#fde68a;font-weight:700;"
+                               placeholder="쿠폰 문구 (예: 칭찬 스탬프 2배 & 달콤 간식 선물권)">
+                        <button type="button" data-gift="3" class="gift-row-btn">
+                            🍀 ③ 행운 가득! 크리스마스 &amp; 새해 황금 복권
                         </button>
                     </div>
                 </div>
 
-                <!-- Action Buttons -->
-                <div class="pt-2 space-y-2">
-                    <button id="shareKakaoBtn" type="button"
-                            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 font-black text-sm shadow-xl active:scale-95 transition">
-                        💬 카카오톡·문자로 바로 보내기
+                <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px;">
+                    <button id="copyShareMsgBtn" type="button"
+                            style="width:100%;padding:14px;border-radius:16px;border:0;background:linear-gradient(90deg,#fbbf24,#fde047,#fbbf24);color:#0f172a;font-size:14px;font-weight:900;cursor:pointer;">
+                        💬 카톡 발송용 문구 + 전용 링크 원클릭 복사
                     </button>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button id="copyLinkBtn" type="button"
-                                class="py-2.5 px-3 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs active:scale-95 transition">
-                            📋 카톡 문구+링크 복사
-                        </button>
-                        <button id="previewMyCardBtn" type="button"
-                                class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-amber-200 font-bold text-xs active:scale-95 transition">
-                            👀 내 카드로 미리보기
-                        </button>
-                    </div>
+                    <button id="previewMySettingBtn" type="button"
+                            style="width:100%;padding:11px;border-radius:14px;border:1px solid rgba(255,255,255,0.2);background:#1e293b;color:#fde68a;font-size:12.5px;font-weight:800;cursor:pointer;">
+                        👀 내 설정으로 화면에서 바로 미리보기
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Custom Toast Feedback -->
-    <div id="toastEl" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 w-[90%] max-w-[360px]">
-        <div class="rounded-2xl bg-slate-950/95 border border-amber-400 px-4 py-3 shadow-2xl text-center text-xs font-bold text-amber-100">
-            <span id="toastMsg">복사 완료!</span>
-        </div>
-    </div>
+    <!-- Toast Popup -->
+    <div id="cardToast" class="toast-pop">복사되었습니다!</div>
 
+    <!-- =================================================================== -->
+    <!-- INTERACTIVE AUDIO, SNOWFALL & GIFT LOGIC                            -->
+    <!-- =================================================================== -->
     <script>
         (function () {
-            'use strict';
-
-            // =================================================================
-            // 1. STATE & PRESETS (URLSearchParams Driven, Zero Server Needed)
-            // =================================================================
-            const PRESET_MESSAGES = {
-                '1': '추운 겨울날에도 씩씩하게 도장 문을 열고 들어오는 아이들의 환한 미소가 저에게는 가장 큰 크리스마스 선물입니다.\n\n올 한 해 믿고 맡겨주셔서 진심으로 감사드리며, 온 가족 모두 따뜻하고 행복한 성탄절 보내시길 마음 담아 응원합니다.',
-                '2': '산타 할아버지께 물어보니 올해 가장 멋지게 성장한 어린이들이 전부 우리 도장에 모여 있다고 하네요!\n\n아이들의 건강한 땀방울과 부모님의 따뜻한 응원 덕분에 올 한 해도 참 행복했습니다. 웃음꽃 가득한 메리 크리스마스 보내세요!'
-            };
-
-            const LUCKY_CARDS = [
+            "use strict";
+            var B = window.__BH_BOOT__;
+            var FORTUNES = [
                 {
-                    icon: '🎊',
-                    title: '새해 건강 대박 & 행복 만점 당첨!',
-                    desc: '다가오는 새해, 우리 아이 자신감은 200% 쑥쑥 자라나고 온 가족 웃음꽃과 행운이 가득할 것을 응원합니다!'
+                    emoji: "🌟",
+                    title: "🌟 특급 행운 당첨! 새해 우리 가족 건강·행복 대박 & 자신감 쑥쑥 행운권 🌟",
+                    desc: "다가오는 새해에는 우리 아이 몸도 마음도 200% 더 단단하게 성장하고, 온 가정에 웃음꽃과 행운이 문턱 넘게 찾아올 것을 응원합니다!"
                 },
                 {
-                    icon: '🌟',
-                    title: '하는 일마다 술술 풀리는 만사형통 당첨!',
-                    desc: '새해에는 우리 가정에 기분 좋은 소식만 문턱 넘게 찾아오고, 매일매일이 크리스마스처럼 반짝이길 응원합니다!'
+                    emoji: "🎊",
+                    title: "🎊 만사형통 황금 복권 당첨! 소원 성취 & 웃음 만복 행운권 🎊",
+                    desc: "올겨울 따뜻한 성탄의 축복과 함께, 새해 계획하시는 모든 일마다 기분 좋은 소식이 가득하시길 진심으로 기원합니다!"
                 },
                 {
-                    icon: '🥋',
-                    title: '강인한 체력 & 바른 용기 200% 당첨!',
-                    desc: '우렁찬 기합 소리처럼 어떤 어려움도 씩씩하게 이겨내는 건강하고 멋진 한 해가 되기를 진심으로 응원합니다!'
+                    emoji: "🥋",
+                    title: "🥋 무적 체력 & 바른 예절 대상 당첨! 멋짐 폭발 행운권 🥋",
+                    desc: "우렁찬 기합 소리처럼 어떤 어려움 앞에서도 당당하고 예의 바르게 빛나는 최고의 새해가 되기를 힘차게 응원합니다!"
                 }
             ];
+            var fortuneIdx = 0;
 
-            let state = {
-                name: '정규화 관장님',
-                tone: '1',         // '1' | '2' | 'custom'
-                customMsg: '',
-                gift: '1',         // '1' | '2' | '3'
-                coupon: '도장 칭찬 스탬프 2배 + 달콤 간식 선물권'
-            };
+            // Web Audio API Music-Box Carol ("We Wish You a Merry Christmas") + Chime/Drum SFX
+            var soundOn = true;
+            var audioCtx = null;
+            var carolLoopId = null;
 
-            let luckyIdx = 0;
-            let soundEnabled = true;
-            let audioCtx = null;
-            let carolTimer = null;
-
-            function getKoreanParticle(word) {
-                if (!word) return '이';
-                const clean = word.trim();
-                const code = clean.charCodeAt(clean.length - 1);
-                if (code < 0xAC00 || code > 0xD7A3) return '이';
-                return ((code - 0xAC00) % 28 !== 0) ? '이' : '가';
-            }
-
-            function loadFromUrl() {
-                try {
-                    const p = new URLSearchParams(window.location.search);
-                    if (p.get('name')) state.name = p.get('name').trim();
-                    if (p.get('customMsg')) {
-                        state.tone = 'custom';
-                        state.customMsg = p.get('customMsg').trim();
-                    } else if (p.get('tone') === '2') {
-                        state.tone = '2';
-                    }
-                    if (['1', '2', '3'].includes(p.get('gift'))) {
-                        state.gift = p.get('gift');
-                    }
-                    if (p.get('coupon')) {
-                        state.coupon = p.get('coupon').trim();
-                    }
-                } catch (e) {}
-            }
-
-            function buildShareUrl() {
-                const base = (window.location.origin && window.location.origin !== 'null')
-                    ? window.location.origin + window.location.pathname
-                    : window.location.href.split('?')[0];
-                const p = new URLSearchParams();
-                p.set('name', state.name || '정규화 관장님');
-                if (state.tone === 'custom' && state.customMsg.trim()) {
-                    p.set('customMsg', state.customMsg.trim());
-                } else {
-                    p.set('tone', state.tone === '2' ? '2' : '1');
-                }
-                p.set('gift', state.gift);
-                if (state.gift === '2' && state.coupon.trim()) {
-                    p.set('coupon', state.coupon.trim());
-                }
-                return `${base}?${p.toString()}`;
-            }
-
-            function buildKakaoViralText() {
-                return `크리스마스 깜짝 선물을 남겼어요 🎄\n${state.name} 마음을 눌러 보세요 👇\n${buildShareUrl()}`;
-            }
-
-            // =================================================================
-            // 2. WEB AUDIO API MUSIC-BOX CAROL & SOUND EFFECTS
-            // =================================================================
-            function getAudio() {
+            function ensureAudio() {
                 if (!audioCtx) {
-                    const AC = window.AudioContext || window.webkitAudioContext;
+                    var AC = window.AudioContext || window.webkitAudioContext;
                     if (AC) audioCtx = new AC();
                 }
-                if (audioCtx && audioCtx.state === 'suspended') {
+                if (audioCtx && audioCtx.state === "suspended") {
                     audioCtx.resume();
                 }
                 return audioCtx;
             }
 
-            function playChime(freq, delay, dur, vol = 0.11) {
-                if (!soundEnabled) return;
-                const ctx = getAudio();
+            function chimeNote(freq, delay, dur, vol) {
+                if (!soundOn) return;
+                var ctx = ensureAudio();
                 if (!ctx) return;
-                const t = ctx.currentTime + delay;
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
+                var t = ctx.currentTime + delay;
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.type = "sine";
                 osc.frequency.setValueAtTime(freq, t);
                 gain.gain.setValueAtTime(0.0001, t);
-                gain.gain.linearRampToValueAtTime(vol, t + 0.02);
+                gain.gain.linearRampToValueAtTime(vol || 0.1, t + 0.02);
                 gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
                 osc.connect(gain);
                 gain.connect(ctx.destination);
@@ -672,9 +1042,9 @@
                 osc.stop(t + dur + 0.04);
             }
 
-            function playCarolPhrase() {
-                if (!soundEnabled) return;
-                const notes = [
+            function playMusicBoxCarol() {
+                if (!soundOn) return;
+                var melody = [
                     [392.00, 0.00, 0.8], [523.25, 0.36, 0.8], [523.25, 0.72, 0.5],
                     [587.33, 0.92, 0.5], [523.25, 1.12, 0.5], [493.88, 1.32, 0.5],
                     [440.00, 1.52, 0.9], [440.00, 1.90, 0.8],
@@ -687,102 +1057,105 @@
                     [440.00, 6.54, 0.7], [587.33, 6.90, 0.7], [493.88, 7.26, 0.7],
                     [523.25, 7.64, 1.8]
                 ];
-                notes.forEach(([f, t, d]) => playChime(f, t, d, 0.11));
-            }
-
-            function startCarolLoop() {
-                stopCarolLoop();
-                if (!soundEnabled) return;
-                playCarolPhrase();
-                carolTimer = setInterval(() => {
-                    if (soundEnabled) playCarolPhrase();
-                }, 9800);
-            }
-
-            function stopCarolLoop() {
-                if (carolTimer) {
-                    clearInterval(carolTimer);
-                    carolTimer = null;
+                for (var i = 0; i < melody.length; i++) {
+                    chimeNote(melody[i][0], melody[i][1], melody[i][2], 0.105);
                 }
             }
 
-            function playSparklePop() {
-                [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
-                    playChime(f, idx * 0.065, 0.9, 0.14);
-                });
+            function startCarol() {
+                stopCarol();
+                if (!soundOn) return;
+                playMusicBoxCarol();
+                carolLoopId = setInterval(function () {
+                    if (soundOn) playMusicBoxCarol();
+                }, 9800);
             }
 
-            function playStampSound() {
-                if (!soundEnabled) return;
-                const ctx = getAudio();
+            function stopCarol() {
+                if (carolLoopId) {
+                    clearInterval(carolLoopId);
+                    carolLoopId = null;
+                }
+            }
+
+            function playSparkleChime() {
+                var arp = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+                for (var i = 0; i < arp.length; i++) {
+                    chimeNote(arp[i], i * 0.065, 0.9, 0.13);
+                }
+            }
+
+            function playDrumAndFanfare() {
+                if (!soundOn) return;
+                var ctx = ensureAudio();
                 if (!ctx) return;
-                const now = ctx.currentTime;
-                const osc = ctx.createOscillator();
-                const g = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(150, now);
-                osc.frequency.exponentialRampToValueAtTime(42, now + 0.2);
+                var now = ctx.currentTime;
+                var osc = ctx.createOscillator();
+                var g = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(155, now);
+                osc.frequency.exponentialRampToValueAtTime(42, now + 0.22);
                 g.gain.setValueAtTime(0.3, now);
-                g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
                 osc.connect(g);
                 g.connect(ctx.destination);
                 osc.start(now);
-                osc.stop(now + 0.24);
-                playChime(1046.5, 0.12, 1.0, 0.15);
-                playChime(1318.5, 0.2, 1.2, 0.15);
+                osc.stop(now + 0.26);
+                chimeNote(1046.5, 0.12, 1.0, 0.14);
+                chimeNote(1318.5, 0.20, 1.2, 0.14);
             }
 
-            // =================================================================
-            // 3. LIGHTWEIGHT CANVAS SNOWFLAKES & PARTICLE BURST
-            // =================================================================
-            const snowCanvas = document.getElementById('snowCanvas');
-            const snowCtx = snowCanvas.getContext('2d');
-            const burstCanvas = document.getElementById('burstCanvas');
-            const burstCtx = burstCanvas.getContext('2d');
-            let flakes = [];
-            let particles = [];
+            // Canvas Snowfall + Golden Bokeh + Burst Confetti
+            var snowCanvas = document.getElementById("snowCanvas");
+            var snowCtx = snowCanvas.getContext("2d");
+            var burstCanvas = document.getElementById("burstCanvas");
+            var burstCtx = burstCanvas.getContext("2d");
+            var flakes = [];
+            var sparks = [];
 
-            function resizeCanvases() {
+            function resizeCanvas() {
                 snowCanvas.width = burstCanvas.width = window.innerWidth;
                 snowCanvas.height = burstCanvas.height = window.innerHeight;
             }
 
-            function initSnow() {
+            function initFlakes() {
                 flakes = [];
-                const count = Math.min(65, Math.floor(window.innerWidth / 7));
-                for (let i = 0; i < count; i++) {
-                    const bokeh = i % 6 === 0;
+                var count = Math.min(64, Math.max(28, Math.floor(window.innerWidth / 7)));
+                for (var i = 0; i < count; i++) {
+                    var isBokeh = (i % 6 === 0);
                     flakes.push({
                         x: Math.random() * window.innerWidth,
                         y: Math.random() * window.innerHeight,
-                        r: bokeh ? Math.random() * 5 + 3.5 : Math.random() * 2.2 + 0.9,
-                        vy: bokeh ? Math.random() * 0.3 + 0.15 : Math.random() * 0.7 + 0.35,
+                        r: isBokeh ? (Math.random() * 5 + 3.5) : (Math.random() * 2.2 + 0.9),
+                        vy: isBokeh ? (Math.random() * 0.3 + 0.14) : (Math.random() * 0.68 + 0.32),
                         phase: Math.random() * Math.PI * 2,
-                        color: bokeh ? '255, 216, 107' : '255, 255, 255',
-                        alpha: bokeh ? 0.14 : Math.random() * 0.55 + 0.25
+                        rgb: isBokeh ? "255, 216, 107" : "255, 255, 255",
+                        a: isBokeh ? 0.14 : (Math.random() * 0.55 + 0.25)
                     });
                 }
             }
 
-            function burstAt(x, y) {
-                const colors = ['#ffd86b', '#fb7185', '#f43f5e', '#ffffff', '#34d399'];
-                for (let i = 0; i < 70; i++) {
-                    const a = Math.random() * Math.PI * 2;
-                    const s = Math.random() * 7 + 2;
-                    particles.push({
-                        x, y,
-                        vx: Math.cos(a) * s,
-                        vy: Math.sin(a) * s - 2,
-                        size: Math.random() * 4.5 + 2.5,
-                        color: colors[i % colors.length],
-                        alpha: 1
+            function triggerBurst(x, y) {
+                var palette = ["#ffd86b", "#fb7185", "#f43f5e", "#ffffff", "#34d399", "#fbbf24"];
+                for (var i = 0; i < 68; i++) {
+                    var ang = Math.random() * Math.PI * 2;
+                    var spd = Math.random() * 6.8 + 2;
+                    sparks.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 2,
+                        r: Math.random() * 4.2 + 2.2,
+                        c: palette[i % palette.length],
+                        a: 1
                     });
                 }
             }
 
-            function animateCanvas() {
+            function renderLoop() {
                 snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-                flakes.forEach(f => {
+                for (var i = 0; i < flakes.length; i++) {
+                    var f = flakes[i];
                     f.phase += 0.015;
                     f.y += f.vy;
                     f.x += Math.sin(f.phase) * 0.35;
@@ -792,314 +1165,263 @@
                     }
                     snowCtx.beginPath();
                     snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    snowCtx.fillStyle = `rgba(${f.color}, ${f.alpha})`;
+                    snowCtx.fillStyle = "rgba(" + f.rgb + "," + f.a + ")";
                     snowCtx.fill();
-                });
+                }
 
                 burstCtx.clearRect(0, 0, burstCanvas.width, burstCanvas.height);
-                for (let i = particles.length - 1; i >= 0; i--) {
-                    const p = particles[i];
+                for (var j = sparks.length - 1; j >= 0; j--) {
+                    var p = sparks[j];
                     p.x += p.vx;
                     p.y += p.vy;
                     p.vy += 0.15;
-                    p.alpha -= 0.016;
-                    if (p.alpha <= 0) {
-                        particles.splice(i, 1);
+                    p.a -= 0.017;
+                    if (p.a <= 0) {
+                        sparks.splice(j, 1);
                         continue;
                     }
-                    burstCtx.globalAlpha = p.alpha;
-                    burstCtx.fillStyle = p.color;
+                    burstCtx.globalAlpha = p.a;
+                    burstCtx.fillStyle = p.c;
                     burstCtx.beginPath();
-                    burstCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    burstCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                     burstCtx.fill();
                 }
                 burstCtx.globalAlpha = 1;
-                requestAnimationFrame(animateCanvas);
+                requestAnimationFrame(renderLoop);
             }
 
-            // =================================================================
-            // 4. STEP TRANSITIONS & RENDERING
-            // =================================================================
-            const step1View = document.getElementById('step1View');
-            const step2View = document.getElementById('step2View');
-            const step3View = document.getElementById('step3View');
+            // Stage Navigation
+            var s1 = document.getElementById("stage1View");
+            var s2 = document.getElementById("stage2View");
+            var s3 = document.getElementById("stage3View");
 
-            function showStep(stepNum) {
-                [step1View, step2View, step3View].forEach(el => {
-                    el.classList.add('hidden');
-                    el.classList.remove('flex', 'step-enter');
-                });
-                const target = stepNum === 1 ? step1View : (stepNum === 2 ? step2View : step3View);
-                target.classList.remove('hidden');
-                target.classList.add('flex');
+            function goToStage(num) {
+                s1.classList.remove("active");
+                s2.classList.remove("active");
+                s3.classList.remove("active");
+                var target = num === 1 ? s1 : (num === 2 ? s2 : s3);
                 void target.offsetWidth;
-                target.classList.add('step-enter');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                target.classList.add("active");
+                window.scrollTo({ top: 0, behavior: "smooth" });
             }
 
-            function renderCardContent() {
-                const name = state.name || '정규화 관장님';
-                document.getElementById('step1Name').textContent = name;
-                document.getElementById('step1Particle').textContent = getKoreanParticle(name);
-                document.getElementById('step1CtaName').textContent = name;
-
-                // Step 2 Message
-                const msg = (state.tone === 'custom' && state.customMsg.trim())
-                    ? state.customMsg.trim()
-                    : (PRESET_MESSAGES[state.tone] || PRESET_MESSAGES['1']);
-                document.getElementById('step2Message').textContent = msg;
-                document.getElementById('step2Signature').textContent = `— 마음을 담아, ${name} 드림 —`;
-
-                // Step 3 Gift Panels
-                const g1 = document.getElementById('gift1Card');
-                const g2 = document.getElementById('gift2Card');
-                const g3 = document.getElementById('gift3Card');
-                [g1, g2, g3].forEach(el => el.classList.add('hidden'));
-
-                if (state.gift === '1') {
-                    g1.classList.remove('hidden');
-                    document.getElementById('gift1StampDirector').textContent = `${name} 공식 인증`;
-                } else if (state.gift === '2') {
-                    g2.classList.remove('hidden');
-                    document.getElementById('gift2Sender').textContent = `🎅 ${name}이 쏘는 특별 선물`;
-                    document.getElementById('gift2BenefitText').textContent = state.coupon || '도장 칭찬 스탬프 2배 + 달콤 간식 선물권';
-                    document.getElementById('gift2StampLabel').textContent = `✅ 발급완료 · ${name}`;
-                } else {
-                    g3.classList.remove('hidden');
-                    const card = LUCKY_CARDS[luckyIdx % LUCKY_CARDS.length];
-                    document.getElementById('luckyIcon').textContent = card.icon;
-                    document.getElementById('luckyTitle').textContent = card.title;
-                    document.getElementById('luckyDesc').textContent = card.desc;
-                }
+            function openHeartHandler(e) {
+                var rect = e.currentTarget.getBoundingClientRect();
+                triggerBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                startCarol();
+                goToStage(2);
             }
 
-            function showToast(text) {
-                const toastEl = document.getElementById('toastEl');
-                document.getElementById('toastMsg').textContent = text;
-                toastEl.classList.remove('opacity-0', 'translate-y-3');
-                toastEl.classList.add('opacity-100', 'translate-y-0');
-                setTimeout(() => {
-                    toastEl.classList.add('opacity-0', 'translate-y-3');
-                    toastEl.classList.remove('opacity-100', 'translate-y-0');
-                }, 2800);
-            }
+            document.getElementById("tapHeartZone").addEventListener("click", openHeartHandler);
+            document.getElementById("stage1CtaBtn").addEventListener("click", openHeartHandler);
 
-            // =================================================================
-            // 5. SIMPLE TAP INTERACTIONS
-            // =================================================================
-            function handleStep1Tap(e) {
-                const rect = e.currentTarget.getBoundingClientRect();
-                burstAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
-                startCarolLoop();
-                showStep(2);
-            }
-
-            function handleStep2GiftTap(e) {
-                const rect = e.currentTarget.getBoundingClientRect();
-                burstAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
-                playSparklePop();
-                showStep(3);
-            }
-
-            document.getElementById('tapHeartArea').addEventListener('click', handleStep1Tap);
-            document.getElementById('step1CtaBtn').addEventListener('click', handleStep1Tap);
-
-            document.getElementById('tapGiftArea').addEventListener('click', handleStep2GiftTap);
-
-            // Gift 1: Hug Mission Stamp
-            document.getElementById('stampHugBtn').addEventListener('click', (e) => {
-                playStampSound();
-                const rect = e.currentTarget.getBoundingClientRect();
-                burstAt(rect.left + rect.width / 2, rect.top);
-                document.getElementById('gift1ActionWrap').classList.add('hidden');
-                document.getElementById('gift1StampedBox').classList.remove('hidden');
+            document.getElementById("tapGiftZone").addEventListener("click", function (e) {
+                var rect = e.currentTarget.getBoundingClientRect();
+                triggerBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                playSparkleChime();
+                goToStage(3);
             });
 
-            // Gift 2: Confirm Coupon
-            document.getElementById('confirmCouponBtn').addEventListener('click', (e) => {
-                playStampSound();
-                const rect = e.currentTarget.getBoundingClientRect();
-                burstAt(rect.left + rect.width / 2, rect.top);
-                document.getElementById('gift2BtnWrap').classList.add('hidden');
-                document.getElementById('gift2ConfirmedBox').classList.remove('hidden');
+            // Gift 1 Interaction
+            document.getElementById("stampSealBtn").addEventListener("click", function (e) {
+                playDrumAndFanfare();
+                var rect = e.currentTarget.getBoundingClientRect();
+                triggerBurst(rect.left + rect.width / 2, rect.top);
+                document.getElementById("gift1BtnWrap").classList.add("hidden");
+                document.getElementById("gift1StampedResult").classList.remove("hidden");
             });
 
-            // Gift 3: Reroll Lucky Blessing
-            document.getElementById('rerollLuckyBtn').addEventListener('click', (e) => {
-                luckyIdx = (luckyIdx + 1) % LUCKY_CARDS.length;
-                playSparklePop();
-                const rect = e.currentTarget.getBoundingClientRect();
-                burstAt(rect.left + rect.width / 2, rect.top);
-                renderCardContent();
+            // Gift 2 Interaction
+            document.getElementById("issueCouponBtn").addEventListener("click", function (e) {
+                playDrumAndFanfare();
+                var rect = e.currentTarget.getBoundingClientRect();
+                triggerBurst(rect.left + rect.width / 2, rect.top);
+                document.getElementById("gift2BtnWrap").classList.add("hidden");
+                document.getElementById("gift2IssuedBox").classList.remove("hidden");
             });
 
-            // Replay from Step 1
-            document.getElementById('replayBtn').addEventListener('click', () => {
-                document.getElementById('gift1ActionWrap').classList.remove('hidden');
-                document.getElementById('gift1StampedBox').classList.add('hidden');
-                document.getElementById('gift2BtnWrap').classList.remove('hidden');
-                document.getElementById('gift2ConfirmedBox').classList.add('hidden');
-                stopCarolLoop();
-                showStep(1);
+            // Gift 3 Fortune Reveal & Cycle
+            function renderFortuneItem() {
+                var item = FORTUNES[fortuneIdx % FORTUNES.length];
+                document.getElementById("fortuneEmoji").textContent = item.emoji;
+                document.getElementById("fortuneHeadline").textContent = item.title;
+                document.getElementById("fortuneDetail").textContent = item.desc;
+            }
+
+            function revealGoldenFortune(e) {
+                playDrumAndFanfare();
+                var rect = e.currentTarget.getBoundingClientRect();
+                triggerBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                renderFortuneItem();
+                document.getElementById("fortuneSealedBox").classList.add("hidden");
+                document.getElementById("fortuneRevealedBox").classList.remove("hidden");
+            }
+
+            document.getElementById("tapFortuneSealBtn").addEventListener("click", revealGoldenFortune);
+            document.getElementById("openFortuneBtn").addEventListener("click", revealGoldenFortune);
+
+            document.getElementById("nextFortuneBtn").addEventListener("click", function (e) {
+                fortuneIdx = (fortuneIdx + 1) % FORTUNES.length;
+                playSparkleChime();
+                var rect = e.currentTarget.getBoundingClientRect();
+                triggerBurst(rect.left + rect.width / 2, rect.top);
+                renderFortuneItem();
+            });
+
+            // Replay
+            document.getElementById("replayCardBtn").addEventListener("click", function () {
+                document.getElementById("gift1BtnWrap").classList.remove("hidden");
+                document.getElementById("gift1StampedResult").classList.add("hidden");
+                document.getElementById("gift2BtnWrap").classList.remove("hidden");
+                document.getElementById("gift2IssuedBox").classList.add("hidden");
+                document.getElementById("fortuneSealedBox").classList.remove("hidden");
+                document.getElementById("fortuneRevealedBox").classList.add("hidden");
+                stopCarol();
+                goToStage(1);
             });
 
             // Sound Toggle
-            document.getElementById('soundToggleBtn').addEventListener('click', () => {
-                soundEnabled = !soundEnabled;
-                document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-                if (!soundEnabled) {
-                    stopCarolLoop();
-                } else if (!step1View.classList.contains('flex')) {
-                    startCarolLoop();
+            document.getElementById("soundToggleBtn").addEventListener("click", function () {
+                soundOn = !soundOn;
+                document.getElementById("soundIcon").textContent = soundOn ? "🔊" : "🔇";
+                if (!soundOn) stopCarol();
+                else if (!s1.classList.contains("active")) startCarol();
+            });
+
+            // Toast Helper
+            function showToast(msg) {
+                var t = document.getElementById("cardToast");
+                t.textContent = msg;
+                t.classList.add("show");
+                setTimeout(function () { t.classList.remove("show"); }, 2700);
+            }
+
+            // Director Share Modal
+            var modal = document.getElementById("directorModal");
+            var dirNameInput = document.getElementById("dirNameInput");
+            var dirCouponInput = document.getElementById("dirCouponInput");
+            var toneChips = modal.querySelectorAll(".opt-chip");
+            var giftRows = modal.querySelectorAll(".gift-row-btn");
+
+            function syncModalState() {
+                dirNameInput.value = B.sender;
+                dirCouponInput.value = B.coupon;
+                for (var i = 0; i < toneChips.length; i++) {
+                    toneChips[i].classList.toggle("selected", toneChips[i].getAttribute("data-tone") === B.tone);
                 }
-            });
-
-            // =================================================================
-            // 6. DIRECTOR BOTTOM-SHEET MODAL (ONLY OPENED ON DEMAND)
-            // =================================================================
-            const modalBackdrop = document.getElementById('makerModalBackdrop');
-            const inputName = document.getElementById('inputName');
-            const inputCustomMsg = document.getElementById('inputCustomMsg');
-            const inputCouponText = document.getElementById('inputCouponText');
-            const toneBtns = document.querySelectorAll('.tone-btn');
-            const giftOptBtns = document.querySelectorAll('.gift-opt-btn');
-
-            function syncModalUI() {
-                inputName.value = state.name;
-                inputCustomMsg.value = state.customMsg;
-                inputCouponText.value = state.coupon;
-
-                toneBtns.forEach(btn => {
-                    const active = btn.getAttribute('data-tone') === state.tone;
-                    btn.className = active
-                        ? 'tone-btn py-2 px-2 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-amber-200 text-xs font-extrabold transition'
-                        : 'tone-btn py-2 px-2 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold transition';
-                });
-                inputCustomMsg.classList.toggle('hidden', state.tone !== 'custom');
-
-                giftOptBtns.forEach(btn => {
-                    const active = btn.getAttribute('data-gift') === state.gift;
-                    btn.className = active
-                        ? 'gift-opt-btn w-full p-2.5 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-amber-200 text-left text-xs font-extrabold transition'
-                        : 'gift-opt-btn w-full p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-left text-xs font-bold transition';
-                });
-                inputCouponText.classList.toggle('hidden', state.gift !== '2');
+                for (var j = 0; j < giftRows.length; j++) {
+                    giftRows[j].classList.toggle("selected", giftRows[j].getAttribute("data-gift") === B.gift);
+                }
+                dirCouponInput.classList.toggle("hidden", B.gift !== "2");
             }
 
-            function applyModalInputs() {
-                state.name = inputName.value.trim() || '정규화 관장님';
-                state.customMsg = inputCustomMsg.value.trim();
-                state.coupon = inputCouponText.value.trim() || '도장 칭찬 스탬프 2배 + 달콤 간식 선물권';
-                renderCardContent();
+            document.getElementById("openDirectorModalBtn").addEventListener("click", function () {
+                syncModalState();
+                modal.classList.add("open");
+            });
+
+            document.getElementById("closeDirectorModalBtn").addEventListener("click", function () {
+                modal.classList.remove("open");
+            });
+
+            for (var i = 0; i < toneChips.length; i++) {
+                toneChips[i].addEventListener("click", function () {
+                    B.tone = this.getAttribute("data-tone");
+                    B.letter = B.TONE_PRESETS[B.tone] || B.TONE_PRESETS["1"];
+                    syncModalState();
+                });
             }
 
-            document.getElementById('openMakerModalBtn').addEventListener('click', () => {
-                syncModalUI();
-                modalBackdrop.classList.remove('hidden');
-                modalBackdrop.classList.add('flex');
-            });
-
-            document.getElementById('closeMakerModalBtn').addEventListener('click', () => {
-                modalBackdrop.classList.add('hidden');
-                modalBackdrop.classList.remove('flex');
-            });
-
-            toneBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.tone = btn.getAttribute('data-tone');
-                    syncModalUI();
+            for (var j = 0; j < giftRows.length; j++) {
+                giftRows[j].addEventListener("click", function () {
+                    B.gift = this.getAttribute("data-gift");
+                    syncModalState();
                 });
-            });
+            }
 
-            giftOptBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.gift = btn.getAttribute('data-gift');
-                    syncModalUI();
-                });
-            });
+            function applyDirectorChanges() {
+                var entered = dirNameInput.value.trim();
+                B.sender = entered ? B.formatSenderDisplay(entered) : B.sender;
+                B.letter = B.TONE_PRESETS[B.tone] || B.TONE_PRESETS["1"];
+                B.coupon = dirCouponInput.value.trim() || "칭찬 스탬프 2배 & 달콤 간식 선물권";
+                if (window.__BH_HYDRATE__) window.__BH_HYDRATE__();
+            }
 
-            document.getElementById('previewMyCardBtn').addEventListener('click', () => {
-                applyModalInputs();
-                modalBackdrop.classList.add('hidden');
-                modalBackdrop.classList.remove('flex');
-                stopCarolLoop();
-                showStep(1);
-                showToast('내 이름으로 카드가 적용되었습니다! 하트를 눌러보세요 💖');
-            });
+            function getProductionBaseUrl() {
+                var proto = window.location.protocol;
+                if ((proto === "http:" || proto === "https:") && window.location.origin && window.location.origin !== "null" && window.location.pathname.indexOf("srcdoc") === -1) {
+                    return window.location.origin + window.location.pathname;
+                }
+                return "https://" + "bh-master.github.io/byeolha-xmas/";
+            }
 
-            function copyTextFallback(text) {
-                const ta = document.createElement('textarea');
+            function buildShareKakaoPayload() {
+                var p = new URLSearchParams();
+                p.set("name", B.sender);
+                p.set("tone", B.tone);
+                p.set("gift", B.gift);
+                if (B.gift === "2" && B.coupon) {
+                    p.set("coupon", B.coupon);
+                }
+                p.set("p", "1");
+                var shareUrl = getProductionBaseUrl() + "?" + p.toString();
+                return "크리스마스 깜짝 선물을 남겼어요 🎄\n" + B.sender + " 마음을 눌러 보세요 👇\n" + shareUrl;
+            }
+
+            function copyToClipboardSafe(text) {
+                var ta = document.createElement("textarea");
                 ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
                 document.body.appendChild(ta);
                 ta.focus();
                 ta.select();
-                let ok = false;
-                try { ok = document.execCommand('copy'); } catch (e) {}
+                try { document.execCommand("copy"); } catch (e) {}
                 document.body.removeChild(ta);
-                return ok;
             }
 
-            document.getElementById('copyLinkBtn').addEventListener('click', () => {
-                applyModalInputs();
-                copyTextFallback(buildKakaoViralText());
-                showToast('복사 완료! 카카오톡 대화창에 붙여넣기 하세요 📋');
+            document.getElementById("copyShareMsgBtn").addEventListener("click", function () {
+                applyDirectorChanges();
+                copyToClipboardSafe(buildShareKakaoPayload());
+                showToast("카톡 발송 문구 + 링크가 복사되었습니다! 대화창에 붙여넣으세요 💬");
             });
 
-            document.getElementById('shareKakaoBtn').addEventListener('click', async () => {
-                applyModalInputs();
-                const fullMsg = buildKakaoViralText();
-                if (navigator.share) {
-                    try {
-                        await navigator.share({
-                            title: '크리스마스 깜짝 선물을 남겼어요 🎄',
-                            text: `크리스마스 깜짝 선물을 남겼어요 🎄\n${state.name} 마음을 눌러 보세요 👇`,
-                            url: buildShareUrl()
-                        });
-                        return;
-                    } catch (err) {}
-                }
-                copyTextFallback(fullMsg);
-                showToast('카톡 전송용 문구+링크가 복사되었습니다! 대화창에 붙여넣기 하세요 💬');
+            document.getElementById("previewMySettingBtn").addEventListener("click", function () {
+                applyDirectorChanges();
+                modal.classList.remove("open");
+                stopCarol();
+                goToStage(1);
+                showToast("내 도장 설정이 반영되었습니다! 하트를 눌러보세요 💖");
             });
 
-            // =================================================================
-            // 7. BOOTSTRAP
-            // =================================================================
-            window.addEventListener('resize', resizeCanvases);
-            window.onload = function () {
-                resizeCanvases();
-                initSnow();
-                animateCanvas();
-                loadFromUrl();
-                renderCardContent();
-            };
+            window.addEventListener("resize", resizeCanvas);
+            resizeCanvas();
+            initFlakes();
+            renderLoop();
         })();
     </script>
 
-<!-- [BYEOLHA-CORE-BRAND-LOCK-START] -->
+    <!-- [BYEOLHA-CORE-BRAND-LOCK-START] -->
 <script>
 (function(){
   "use strict";
-  if (window.__BYEOLHA_BRAND_LOCK_ACTIVE__) return;
-  Object.defineProperty(window, "__BYEOLHA_BRAND_LOCK_ACTIVE__", { value: true, writable: false, configurable: false });
+  if (window.__BYEOLHA_LOCK_V2__) return;
+  Object.defineProperty(window, "__BYEOLHA_LOCK_V2__", { value: true, writable: false, configurable: false });
 
-  var CFG = Object.freeze({
-    HOST_TAG: "byeolha-brand-seal",
-    HEIGHT_PX: 19,
-    POS_CSS: "bottom:max(7px, env(safe-area-inset-bottom, 6px)) !important;left:50% !important;right:auto !important;top:auto !important;transform:translateX(-50%) !important;",
-    VISUAL: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 392 104\" width=\"100%\" height=\"100%\" preserveAspectRatio=\"xMidYMid meet\" role=\"img\" aria-label=\"BYEOLHA\"> <rect x=\"6\" y=\"6\" width=\"380\" height=\"92\" rx=\"46\" ry=\"46\" fill=\"#FFFFFF\" stroke=\"#1B5574\" stroke-width=\"11\"/> <circle cx=\"54\" cy=\"52\" r=\"15.5\" fill=\"#1B5574\"/> <g fill=\"#1B5574\" fill-rule=\"evenodd\"> <path d=\"M86 28 H110 C118.5 28 123 32.2 123 39.5 C123 44.8 120.2 48.5 115.5 50.2 C121.2 51.8 124.5 56 124.5 62.5 C124.5 71 119.2 76 110 76 H86 Z M101 38.5 V46 H106.5 C108.8 46 110.2 44.6 110.2 42.2 C110.2 39.8 108.8 38.5 106.5 38.5 Z M101 56.5 V65.5 H107.2 C109.8 65.5 111.3 64 111.3 61 C111.3 58 109.8 56.5 107.2 56.5 Z\"/> <path d=\"M126 28 H142.2 L146.2 43.2 L150.2 28 H166.4 L153.8 56.5 V76 H138.6 V56.5 Z\"/> <path d=\"M169 28 H201 V39.5 H184 V46.2 H198.5 V57.2 H184 V64.5 H201.5 V76 H169 Z\"/> <path d=\"M224.5 27 C237.5 27 244.5 35 244.5 52 C244.5 69 237.5 77 224.5 77 C211.5 77 204.5 69 204.5 52 C204.5 35 211.5 27 224.5 27 Z M224.5 39 C221.2 39 219.8 42.2 219.8 52 C219.8 61.8 221.2 65 224.5 65 C227.8 65 229.2 61.8 229.2 52 C229.2 42.2 227.8 39 224.5 39 Z\"/> <path d=\"M249 28 H264.5 V64 H279.5 V76 H249 Z\"/> <path d=\"M283 28 H298.2 V45.8 H305.8 V28 H321 V76 H305.8 V57.8 H298.2 V76 H283 Z\"/> <path d=\"M335.5 28 H353 L364 76 H348.8 L347.2 67.2 H341.2 L339.6 76 H324.5 Z M344.2 41.5 L342.1 56.5 H346.3 Z\"/> </g> </svg>"
-  });
-
+  var H_PX = 18;
+  var SVG_MARK = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 392 104\" width=\"100%\" height=\"100%\" preserveAspectRatio=\"xMidYMid meet\" role=\"img\" aria-label=\"BYEOLHA\">  <rect x=\"6\" y=\"6\" width=\"380\" height=\"92\" rx=\"46\" ry=\"46\" fill=\"#FFFFFF\" stroke=\"#1B5574\" stroke-width=\"11\"/>  <circle cx=\"54\" cy=\"52\" r=\"15.5\" fill=\"#1B5574\"/>  <g fill=\"#1B5574\" fill-rule=\"evenodd\">    <path d=\"M86 28 H110 C118.5 28 123 32.2 123 39.5 C123 44.8 120.2 48.5 115.5 50.2 C121.2 51.8 124.5 56 124.5 62.5 C124.5 71 119.2 76 110 76 H86 Z M101 38.5 V46 H106.5 C108.8 46 110.2 44.6 110.2 42.2 C110.2 39.8 108.8 38.5 106.5 38.5 Z M101 56.5 V65.5 H107.2 C109.8 65.5 111.3 64 111.3 61 C111.3 58 109.8 56.5 107.2 56.5 Z\"/>    <path d=\"M126 28 H142.2 L146.2 43.2 L150.2 28 H166.4 L153.8 56.5 V76 H138.6 V56.5 Z\"/>    <path d=\"M169 28 H201 V39.5 H184 V46.2 H198.5 V57.2 H184 V64.5 H201.5 V76 H169 Z\"/>    <path d=\"M224.5 27 C237.5 27 244.5 35 244.5 52 C244.5 69 237.5 77 224.5 77 C211.5 77 204.5 69 204.5 52 C204.5 35 211.5 27 224.5 27 Z M224.5 39 C221.2 39 219.8 42.2 219.8 52 C219.8 61.8 221.2 65 224.5 65 C227.8 65 229.2 61.8 229.2 52 C229.2 42.2 227.8 39 224.5 39 Z\"/>    <path d=\"M249 28 H264.5 V64 H279.5 V76 H249 Z\"/>    <path d=\"M283 28 H298.2 V45.8 H305.8 V28 H321 V76 H305.8 V57.8 H298.2 V76 H283 Z\"/>    <path d=\"M335.5 28 H353 L364 76 H348.8 L347.2 67.2 H341.2 L339.6 76 H324.5 Z M344.2 41.5 L342.1 56.5 H346.3 Z\"/>  </g></svg>";
   var hostEl = null;
-  var hostCssText = [
+  var hostStyle = [
     "position:fixed !important",
-    CFG.POS_CSS,
+    "bottom:max(7px, env(safe-area-inset-bottom, 6px)) !important",
+    "left:50% !important",
+    "right:auto !important",
+    "top:auto !important",
+    "transform:translateX(-50%) !important",
     "z-index:2147483640 !important",
     "display:block !important",
     "visibility:visible !important",
-    "opacity:0.92 !important",
+    "opacity:0.93 !important",
     "pointer-events:none !important",
     "user-select:none !important",
     "-webkit-user-select:none !important",
@@ -1108,66 +1430,60 @@
     "border:0 !important",
     "background:transparent !important",
     "width:auto !important",
-    "height:" + CFG.HEIGHT_PX + "px !important",
+    "height:" + H_PX + "px !important",
     "line-height:0 !important",
-    "filter:drop-shadow(0 2px 7px rgba(0,0,0,0.32)) !important"
+    "filter:drop-shadow(0 2px 7px rgba(0,0,0,0.38)) !important"
   ].join(";");
 
-  function mountLockedSeal() {
-    var rootTarget = document.body || document.documentElement;
-    if (!rootTarget) return;
-
+  function mountSeal() {
+    var target = document.body || document.documentElement;
+    if (!target) return;
     if (!hostEl) {
-      hostEl = document.createElement(CFG.HOST_TAG);
+      hostEl = document.createElement("byeolha-official-seal");
       hostEl.setAttribute("aria-hidden", "true");
-      hostEl.setAttribute("data-byeolha-lock", "immutable");
-      var closedRoot = hostEl.attachShadow({ mode: "closed" });
-      var styleTag = document.createElement("style");
-      styleTag.textContent = ":host{all:initial;display:block !important;pointer-events:none !important;user-select:none !important;} .wrap{display:inline-flex !important;align-items:center !important;justify-content:center !important;height:" + CFG.HEIGHT_PX + "px !important;width:auto !important;pointer-events:none !important;} .wrap svg{height:" + CFG.HEIGHT_PX + "px !important;width:auto !important;display:block !important;}";
-      var wrap = document.createElement("div");
-      wrap.className = "wrap";
-      wrap.innerHTML = CFG.VISUAL;
-      closedRoot.appendChild(styleTag);
-      closedRoot.appendChild(wrap);
+      var shadow = hostEl.attachShadow({ mode: "closed" });
+      var st = document.createElement("style");
+      st.textContent = ":host{all:initial;display:block !important;pointer-events:none !important;} .box{display:inline-flex !important;align-items:center !important;justify-content:center !important;height:" + H_PX + "px !important;width:auto !important;pointer-events:none !important;} .box svg{height:" + H_PX + "px !important;width:auto !important;display:block !important;}";
+      var box = document.createElement("div");
+      box.className = "box";
+      box.innerHTML = SVG_MARK;
+      shadow.appendChild(st);
+      shadow.appendChild(box);
     }
-
-    if (hostEl.getAttribute("style") !== hostCssText) {
-      hostEl.setAttribute("style", hostCssText);
+    if (hostEl.getAttribute("style") !== hostStyle) {
+      hostEl.setAttribute("style", hostStyle);
     }
-    if (!hostEl.isConnected || hostEl.parentNode !== rootTarget) {
-      rootTarget.appendChild(hostEl);
+    if (!hostEl.isConnected || hostEl.parentNode !== target) {
+      target.appendChild(hostEl);
     }
   }
 
-  function verifyIntegrity() {
+  function guardSeal() {
     if (!hostEl || !hostEl.isConnected) {
-      mountLockedSeal();
+      mountSeal();
       return;
     }
     var cs = window.getComputedStyle(hostEl);
-    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.75 || parseInt(cs.height, 10) < (CFG.HEIGHT_PX - 3)) {
-      hostEl.setAttribute("style", hostCssText);
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.75 || parseInt(cs.height, 10) < (H_PX - 3)) {
+      hostEl.setAttribute("style", hostStyle);
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountLockedSeal, { once: true });
+    document.addEventListener("DOMContentLoaded", mountSeal, { once: true });
   } else {
-    mountLockedSeal();
+    mountSeal();
   }
 
-  var guardObserver = new MutationObserver(function() {
-    verifyIntegrity();
-  });
-
-  function startObserver() {
-    var target = document.documentElement;
-    if (target) {
-      guardObserver.observe(target, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
-    }
+  if (typeof MutationObserver !== "undefined" && document.documentElement) {
+    new MutationObserver(guardSeal).observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style", "class", "hidden"]
+    });
   }
-  startObserver();
-  setInterval(verifyIntegrity, 1400);
+  setInterval(guardSeal, 1300);
 })();
 </script>
 <!-- [BYEOLHA-CORE-BRAND-LOCK-END] -->
